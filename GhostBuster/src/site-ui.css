@@ -1339,6 +1339,20 @@
     var(--gb-bg-elevated) 48%
   );
   border-color: color-mix(in srgb, var(--gb-accent) 14%, var(--gb-border-subtle));
+  opacity: 1;
+  transform: none;
+}
+
+/* Inline forms: no scroll-reveal — show title and fields immediately */
+.gb-content-card--static,
+.gb-reminder-form-card {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.gb-content-card--static .gb-reveal-line > span,
+.gb-reminder-form-card .gb-reveal-line > span {
+  transform: none;
 }
 
 .gb-reminders-toolbar {

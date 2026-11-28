@@ -90,9 +90,9 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
           api.getProfile(),
         ])
         if (!cancelled) {
-          setContacts(c)
-          setReminders(r)
-          setGoogleStatus(gStatus)
+          setContacts(Array.isArray(c) ? c : [])
+          setReminders(Array.isArray(r) ? r : [])
+          setGoogleStatus(gStatus && typeof gStatus === "object" ? gStatus : { connected: false, configured: false })
           setOutreachLogs(logRes.logs || [])
           setLastResumeUpdate(profileRes?.profile?.lastResumeUpdate || "")
         }
@@ -440,7 +440,14 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
               : `${pendingCount} to handle${summary.overdue > 0 ? ` · ${summary.overdue} overdue` : ""}`
         }
         action={
-          <button type="button" onClick={() => setShowForm(true)} {...primaryBtn()}>
+          <button
+            type="button"
+            onClick={() => {
+              setForm(emptyReminderForm())
+              setShowForm(true)
+            }}
+            {...primaryBtn()}
+          >
             + New reminder
           </button>
         }
@@ -546,7 +553,12 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
 
       {/* Add Form */}
       {showForm && (
-        <ContentCard className="gb-reminder-form-card" padding="22px 24px" marginBottom={24}>
+        <ContentCard
+          className="gb-reminder-form-card"
+          padding="22px 24px"
+          marginBottom={24}
+          reveal={false}
+        >
           <CardTitle helper="Pick someone, choose why you're reaching out, and set a due date. Defaults to one week out.">
             New reminder
           </CardTitle>
@@ -561,7 +573,7 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
                   style={inputStyle()}
                 >
                   <option value="">Choose a contact</option>
-                  {contacts.map((c) => (
+                  {(contacts || []).map((c) => (
                     <option key={c.id} value={c.name}>
                       {c.name}
                       {c.company ? ` (${c.company})` : ""}
@@ -662,7 +674,14 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
           }
           action={
             filter === "pending" ? (
-              <button type="button" onClick={() => setShowForm(true)} {...primaryBtn()}>
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(emptyReminderForm())
+                  setShowForm(true)
+                }}
+                {...primaryBtn()}
+              >
                 + New reminder
               </button>
             ) : null

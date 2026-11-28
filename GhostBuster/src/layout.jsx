@@ -95,7 +95,7 @@ export function PageShell({ children, className = "", revealKey }) {
       cancelAnimationFrame(raf)
       teardown()
     }
-  }, [children, revealKey])
+  }, [revealKey])
 
   return (
     <div
@@ -157,8 +157,14 @@ export function ContentCard({
   padding = "22px 24px 20px",
   marginBottom = 28,
   bento = false,
+  reveal = true,
 }) {
-  const cardClass = ["gb-content-card", "gb-scroll-reveal", bento ? "gb-bento" : "", className]
+  const cardClass = [
+    "gb-content-card",
+    reveal ? "gb-scroll-reveal" : "gb-content-card--static",
+    bento ? "gb-bento" : "",
+    className,
+  ]
     .filter(Boolean)
     .join(" ")
   return (
@@ -178,9 +184,10 @@ export function ContentCard({
 }
 
 /** In-card section title — matches Contacts “Search” style site-wide */
-export function CardTitle({ children, helper, style }) {
+export function CardTitle({ children, helper, style, className = "" }) {
+  const blockClass = ["gb-card-title-block", className].filter(Boolean).join(" ")
   return (
-    <div className="gb-card-title-block" style={style}>
+    <div className={blockClass} style={style}>
       <h2 className="gb-card-title gb-reveal-line">
         <span>{children}</span>
       </h2>
