@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react"
 import { api, BASE } from "../api"
-import { dangerBtn, inputStyle, linkBtn, primaryBtn, secondaryBtn } from "../uiStyles"
+import { dangerBtn, inputStyle, linkBtn, primaryBtn, secondaryBtn, uiClass } from "../uiStyles"
 import {
   PageShell,
   PageHero,
@@ -130,7 +130,10 @@ export default function Reminders({ googleNotice = null, onConsumeGoogleNotice =
   async function save() {
     const resolvedName =
       form.contactName === "__custom__" ? form.customContactName.trim() : form.contactName.trim()
-    if (!resolvedName) return
+    if (!resolvedName) {
+      setActionError("Pick or enter a contact name.")
+      return
+    }
     setActionError(null)
     const payload = {
       contactName: resolvedName,
