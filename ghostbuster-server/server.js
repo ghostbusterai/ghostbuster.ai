@@ -1122,7 +1122,8 @@ async function start() {
   app.post("/api/applications/sync/email/apply", async (req, res) => {
     try {
       const updates = req.body?.updates
-      const result = await applicationSync.applyEmailSyncUpdates(store, userId(req), updates)
+      const imports = req.body?.imports
+      const result = await applicationSync.applyEmailSyncUpdates(store, userId(req), updates, imports)
       res.json(result)
     } catch (e) {
       console.error(e)
@@ -1196,7 +1197,9 @@ async function start() {
       return res.status(503).json({ error: "Google is not configured on the server" })
     }
     try {
-      const returnTo = ["compose", "settings", "gmailscan", "gmailcontacts"].includes(req.query.returnTo)
+      const returnTo = ["compose", "settings", "gmailscan", "gmailcontacts", "applications"].includes(
+        req.query.returnTo
+      )
         ? req.query.returnTo
         : "reminders"
       res.redirect(googleCal.getAuthUrl(returnTo))
@@ -1208,7 +1211,7 @@ async function start() {
 
   app.get("/api/google/callback", async (req, res) => {
     const origin = appOrigin(req)
-    const returnPage = ["compose", "settings", "gmailcontacts"].includes(req.query.state)
+    const returnPage = ["compose", "settings", "gmailcontacts", "applications"].includes(req.query.state)
       ? req.query.state
       : "reminders"
     const fail = (msg) =>

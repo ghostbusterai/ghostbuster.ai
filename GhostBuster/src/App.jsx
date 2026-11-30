@@ -95,6 +95,9 @@ export default function App() {
         setComposeOpen(true)
         setPageState("contacts")
         setGoogleNoticeTarget("compose")
+      } else if (returnTo === "applications") {
+        setPageState("applications")
+        setGoogleNoticeTarget("applications")
       } else {
         setPageState("reminders")
         setGoogleNoticeTarget("reminders")
@@ -104,11 +107,13 @@ export default function App() {
         text:
           returnTo === "gmailscan"
             ? "Gmail follow-up reminders are on. GhostBuster checks your recruiter emails a couple of times a day."
-            : returnTo === "compose" || returnTo === "contacts"
-              ? "Google connected. You can save drafts and schedule emails."
-              : returnTo === "settings"
-                ? "Google account connected."
-                : "Google Calendar connected.",
+            : returnTo === "applications"
+              ? "Google connected. Use Import & update from Gmail on Job applications."
+              : returnTo === "compose" || returnTo === "contacts"
+                ? "Google connected. You can save drafts and schedule emails."
+                : returnTo === "settings"
+                  ? "Google account connected."
+                  : "Google Calendar connected.",
       })
     } else if (google === "error") {
       if (returnTo === "settings") {
@@ -119,6 +124,9 @@ export default function App() {
         setComposeOpen(true)
         setPageState("contacts")
         setGoogleNoticeTarget("compose")
+      } else if (returnTo === "applications") {
+        setPageState("applications")
+        setGoogleNoticeTarget("applications")
       } else {
         setPageState("reminders")
         setGoogleNoticeTarget("reminders")
@@ -363,7 +371,15 @@ export default function App() {
           )}
           {page === "tracker" && <Tracker />}
           {page === "updates" && <Updates setPage={setPage} setComposePrefill={setComposePrefill} />}
-          {page === "applications" && <Applications />}
+          {page === "applications" && (
+            <Applications
+              googleNotice={googleNoticeTarget === "applications" ? googleNotice : null}
+              onConsumeGoogleNotice={() => {
+                setGoogleNotice(null)
+                setGoogleNoticeTarget(null)
+              }}
+            />
+          )}
           {page === "about" && <About />}
         </main>
       </div>

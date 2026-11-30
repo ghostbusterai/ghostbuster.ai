@@ -1,5 +1,5 @@
 const gmail = require("./gmail")
-const { planEmailSync, isoDateOnly } = require("./applicationEmailSync")
+const { planEmailSync, proposedImportsFromUnmatched, isoDateOnly } = require("./applicationEmailSync")
 const { normalizePipelineStatus } = require("./applicationPipeline")
 
 function proposedFromUpdates(applications, updates) {
@@ -42,10 +42,11 @@ async function applyEmailSyncPatch(store, userId, u) {
 }
 
 async function syncApplicationsFromEmail(store, userId, refreshToken, { dryRun = false } = {}) {
-  const messages = await gmail.listRecruitingMessages(refreshToken, { maxResults: 50, newerThanDays: 45 })
+  const messages = await gmail.listRecruitingMessages(refreshToken, { maxResults: 80, newerThanDays: 90 })
   const { applications } = await store.getApplications(userId)
   const { updates, unmatched, scanned } = planEmailSync(applications || [], messages)
   const proposed = proposedFromUpdates(applications, updates)
+  const proposedImports = proposedImportsFromUnmatched(applications, unmatched)
 
   const applied = []
   if (!dryRun) {
@@ -68,6 +69,7 @@ async function syncApplicationsFromEmail(store, userId, refreshToken, { dryRun =
     scanned,
     planned: updates.length,
     proposed,
+    proposedImports: proposedImports.slice(0, 24),
     updated: applied,
     unmatched: unmatched.slice(0, 8),
     needsReconnect: false,
@@ -75,7 +77,7 @@ async function syncApplicationsFromEmail(store, userId, refreshToken, { dryRun =
 }
 
 /** Apply updates the user accepted from the Gmail review queue. */
-async function applyEmailSyncUpdates(store, userId, rawUpdates) {
+async function applyEmailSyncUpdates(store, userId, rawUpdates, rawImports) {
   const list = Array.isArray(rawUpdates) ? rawUpdates : []
   const applied = []
   for (const u of list) {
@@ -85,14 +87,72 @@ async function applyEmailSyncUpdates(store, userId, rawUpdates) {
     if (row) applied.push(row)
   }
 
+  const imported = await applyEmailSyncImports(store, userId, rawImports)
+
   await store.patchProfile(userId, {
     applicationSync: {
       lastEmailSyncAt: new Date().toISOString(),
-      lastEmailUpdateCount: applied.length,
+      lastEmailUpdateCount: applied.length + imported.count,
+      lastEmailImportCount: imported.count,
     },
   })
 
-  return { updated: applied, count: applied.length }
+  return {
+    updated: applied,
+    count: applied.length,
+    imported: imported.created,
+    importCount: imported.count,
+  }
+}
+
+async function applyEmailSyncImports(store, userId, rawImports) {
+  const list = Array.isArray(rawImports) ? rawImports : []
+  const { applications } = await store.getApplications(userId)
+  const apps = applications || []
+  const created = []
+
+  for (const item of list) {
+    if (!item?.messageId) continue
+    if (apps.some((a) => a.lastEmailSyncId === item.messageId)) continue
+    const company = String(item.company || "").trim()
+    const role = String(item.role || "").trim() || "Role from email"
+    if (
+      company &&
+      apps.some(
+        (a) =>
+          String(a.company || "")
+            .toLowerCase()
+            .trim() === company.toLowerCase() &&
+          String(a.role || "")
+            .toLowerCase()
+            .trim() === role.toLowerCase()
+      )
+    ) {
+      continue
+    }
+
+    const pipelineStatus = item.pipelineStatus || "applied"
+    const out = await store.createApplication(userId, {
+      company,
+      role,
+      status: pipelineStatus === "saved" ? "todo" : "completed",
+      pipelineStatus,
+      statusNote: String(item.statusNote || "").slice(0, 500),
+      notes: item.subject ? `Imported from Gmail: ${String(item.subject).slice(0, 200)}` : "Imported from Gmail",
+      source: "gmail",
+    })
+    if (!out?.application) continue
+
+    await store.patchApplication(userId, out.application.id, {
+      lastEmailSyncId: item.messageId,
+      lastEmailSyncAt: new Date().toISOString(),
+      markPortalChecked: true,
+    })
+    created.push(out.application)
+    apps.push(out.application)
+  }
+
+  return { created, count: created.length }
 }
 
 async function applyPortalSync(store, userId, body) {
@@ -137,4 +197,9 @@ async function applyPortalSync(store, userId, body) {
   return out.application
 }
 
-module.exports = { syncApplicationsFromEmail, applyEmailSyncUpdates, applyPortalSync }
+module.exports = {
+  syncApplicationsFromEmail,
+  applyEmailSyncUpdates,
+  applyEmailSyncImports,
+  applyPortalSync,
+}

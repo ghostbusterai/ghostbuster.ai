@@ -30,7 +30,9 @@ function getOAuthClient() {
 function getAuthUrl(returnTo) {
   const client = getOAuthClient()
   if (!client) throw new Error("Google Calendar is not configured on the server")
-  const state = ["compose", "settings", "gmailscan", "gmailcontacts"].includes(returnTo) ? returnTo : "reminders"
+  const state = ["compose", "settings", "gmailscan", "gmailcontacts", "applications"].includes(returnTo)
+    ? returnTo
+    : "reminders"
   const needsGmailRead = state === "gmailscan" || state === "gmailcontacts"
   return client.generateAuthUrl({
     access_type: "offline",

@@ -72,6 +72,80 @@ function matchScore(app, email) {
   return score
 }
 
+const GENERIC_FROM_BRANDS = new Set([
+  "greenhouse",
+  "workday",
+  "myworkday",
+  "lever",
+  "ashby",
+  "linkedin",
+  "indeed",
+  "handshake",
+  "google",
+  "mail",
+  "noreply",
+])
+
+function normKey(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+}
+
+/** Best-effort company + role from recruiting email metadata (for new pipeline rows). */
+function parseApplicationFromEmail(email) {
+  const classified = classifyEmailStatus(email.subject, email.snippet)
+  if (!classified) return null
+
+  const subject = String(email.subject || "").trim()
+  const snippet = String(email.snippet || "").trim()
+  const from = String(email.from || "").trim()
+  const blob = `${subject} ${snippet} ${from}`
+
+  let company = ""
+  let role = ""
+
+  const atCo = blob.match(/\bat\s+([A-Za-z0-9][A-Za-z0-9&.'\- ]{1,56})(?:\s|$|[.,!;])/i)
+  if (atCo) company = atCo[1].trim().replace(/\s+/g, " ")
+
+  const forRole =
+    subject.match(/(?:application|applied|position|candidacy)[\s:]+(?:for|to)\s+(.+?)(?:\s+at\s+|\s*[-–|(]|$)/i) ||
+    subject.match(/^thank you for applying(?:\s+to)?\s+(.+?)(?:\s+at\s+|\s*[-–|(]|$)/i)
+  if (forRole) role = forRole[1].trim().replace(/\s+/g, " ").slice(0, 120)
+
+  if (!company) {
+    const mail = from.match(/@([a-z0-9-]+)\./i)
+    if (mail && !GENERIC_FROM_BRANDS.has(mail[1].toLowerCase())) {
+      const brand = mail[1]
+      company = brand.charAt(0).toUpperCase() + brand.slice(1).replace(/-/g, " ")
+    }
+  }
+
+  if (!company && from) {
+    const name = from.replace(/<[^>]+>/, "").trim()
+    const recruiting = name.match(/^(.+?)\s+(recruiting|talent|hr|careers|university|campus)/i)
+    if (recruiting) company = recruiting[1].trim()
+  }
+
+  if (!role) {
+    const cleanSubject = subject.replace(/^(re:|fwd:)\s*/i, "").trim()
+    if (cleanSubject.length > 8 && cleanSubject.length < 100) role = cleanSubject
+  }
+
+  if (!company && !role) return null
+
+  return {
+    kind: "import",
+    messageId: email.id,
+    company: company.slice(0, 80),
+    role: (role || "Role from email").slice(0, 120),
+    pipelineStatus: classified.pipelineStatus,
+    statusNote: classified.note || subject,
+    subject,
+  }
+}
+
 function pickMatch(applications, email) {
   let best = null
   let bestScore = 0
@@ -99,7 +173,9 @@ function planEmailSync(applications, messages) {
 
     const match = pickMatch(applications, email)
     if (!match) {
-      unmatched.push({ messageId: email.id, subject: email.subject, ...classified })
+      const parsed = parseApplicationFromEmail(email)
+      if (parsed) unmatched.push(parsed)
+      else unmatched.push({ messageId: email.id, subject: email.subject, ...classified })
       continue
     }
 
@@ -137,9 +213,43 @@ function planEmailSync(applications, messages) {
   return { updates, unmatched, scanned: messages.length }
 }
 
+/** Suggest new applications from unmatched recruiting mail (skip if already tied to a saved row). */
+function proposedImportsFromUnmatched(applications, unmatched) {
+  const apps = applications || []
+  const out = []
+  const seenMsg = new Set()
+  for (const row of unmatched || []) {
+    if (!row?.messageId || seenMsg.has(row.messageId)) continue
+    if (apps.some((a) => a.lastEmailSyncId === row.messageId)) continue
+    const company = row.company || ""
+    const role = row.role || ""
+    if (company && role) {
+      const dup = apps.some(
+        (a) => normKey(a.company) === normKey(company) && normKey(a.role) === normKey(role)
+      )
+      if (dup) continue
+    } else if (!company && !role && !row.subject) {
+      continue
+    }
+    seenMsg.add(row.messageId)
+    out.push({
+      kind: "import",
+      messageId: row.messageId,
+      company,
+      role: role || "Role from email",
+      pipelineStatus: row.pipelineStatus || "applied",
+      statusNote: row.statusNote || row.note || row.subject || "",
+      subject: row.subject || "",
+    })
+  }
+  return out
+}
+
 module.exports = {
   classifyEmailStatus,
   planEmailSync,
+  proposedImportsFromUnmatched,
+  parseApplicationFromEmail,
   canAdvancePipeline,
   isoDateOnly,
 }

@@ -115,10 +115,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ dryRun: opts.dryRun !== false }),
     }),
-  applyEmailSyncUpdates: (updates) =>
+  applyEmailSyncUpdates: (updates, imports) =>
     request("/api/applications/sync/email/apply", {
       method: "POST",
-      body: JSON.stringify({ updates: updates || [] }),
+      body: JSON.stringify({ updates: updates || [], imports: imports || [] }),
     }),
   syncApplicationPortal: (body) =>
     request("/api/applications/sync/portal", { method: "POST", body: JSON.stringify(body || {}) }),

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import { api } from "../api"
+import { api, BASE } from "../api"
 import { font } from "../theme"
 import { dangerBtn, inputStyle, primaryBtn, secondaryBtn, uiClass } from "../uiStyles"
 import {
@@ -69,7 +69,7 @@ function hostname(url) {
   }
 }
 
-export default function Applications() {
+export default function Applications({ googleNotice = null, onConsumeGoogleNotice = () => {} }) {
   const [applications, setApplications] = useState([])
   const [listLoading, setListLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -133,6 +133,13 @@ export default function Applications() {
   const [materialsSavingId, setMaterialsSavingId] = useState(null)
 
   useEffect(() => {
+    if (!googleNotice) return
+    setNotice(googleNotice)
+    refreshGoogleStatus()
+    onConsumeGoogleNotice()
+  }, [googleNotice, onConsumeGoogleNotice])
+
+  useEffect(() => {
     function onAutofill(e) {
       const d = e.detail || {}
       if (d.type === "ready") {
@@ -151,23 +158,29 @@ export default function Applications() {
     return () => window.removeEventListener(AUTOFILL_EVENT, onAutofill)
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const [g, prof] = await Promise.all([api.getGoogleStatus(), api.getProfile()])
-        if (cancelled) return
-        setGoogleConnected(Boolean(g?.connected))
-        setSyncMeta(prof?.profile?.applicationSync || null)
-        setApplicationKits(prof?.profile?.applicationKits || [])
-      } catch {
-        /* optional */
-      }
-    })()
-    return () => {
-      cancelled = true
+  async function refreshGoogleStatus() {
+    try {
+      const [g, prof] = await Promise.all([api.getGoogleStatus(), api.getProfile()])
+      setGoogleConnected(Boolean(g?.connected))
+      setSyncMeta(prof?.profile?.applicationSync || null)
+      setApplicationKits(prof?.profile?.applicationKits || [])
+    } catch {
+      /* optional */
     }
+  }
+
+  useEffect(() => {
+    refreshGoogleStatus()
+    const onVis = () => {
+      if (document.visibilityState === "visible") refreshGoogleStatus()
+    }
+    document.addEventListener("visibilitychange", onVis)
+    return () => document.removeEventListener("visibilitychange", onVis)
   }, [])
+
+  function connectGoogleForApplications() {
+    window.location.href = `${BASE}/api/google/auth?returnTo=applications`
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -326,16 +339,20 @@ export default function Applications() {
     try {
       const result = await api.syncApplicationsFromEmail({ dryRun: true })
       const proposed = result.proposed || []
-      if (proposed.length > 0) {
-        setEmailReview({ scanned: result.scanned, proposed, unmatched: result.unmatched || [] })
+      const imports = result.proposedImports || []
+      if (proposed.length > 0 || imports.length > 0) {
+        setEmailReview({ scanned: result.scanned, proposed, imports, unmatched: result.unmatched || [] })
+        const parts = []
+        if (imports.length) parts.push(`${imports.length} new application${imports.length === 1 ? "" : "s"}`)
+        if (proposed.length) parts.push(`${proposed.length} update${proposed.length === 1 ? "" : "s"}`)
         setNotice({
           type: "success",
-          text: `Found ${proposed.length} possible update${proposed.length === 1 ? "" : "s"} from ${result.scanned || 0} recruiting emails. Review below.`,
+          text: `From ${result.scanned || 0} recruiting emails: ${parts.join(" and ")}. Review below.`,
         })
       } else {
         setNotice({
           type: "success",
-          text: `No new matches (${result.scanned || 0} recruiting emails checked).`,
+          text: `Checked ${result.scanned || 0} recruiting emails from the last ~90 days — nothing new to import or update. Add applications manually if Gmail didn’t match.`,
         })
       }
     } catch (e) {
@@ -351,27 +368,36 @@ export default function Applications() {
     }
   }
 
+  function emailReviewIsEmpty(prev) {
+    return !(prev?.proposed?.length || prev?.imports?.length)
+  }
+
   async function applyEmailReview(acceptAll) {
-    if (!emailReview?.proposed?.length) return
+    if (emailReviewIsEmpty(emailReview)) return
     setEmailApplying(true)
     setActionError(null)
     setNotice(null)
     try {
-      const updates = acceptAll ? emailReview.proposed : []
-      if (!updates.length) {
+      const updates = acceptAll ? emailReview.proposed || [] : []
+      const imports = acceptAll ? emailReview.imports || [] : []
+      if (!updates.length && !imports.length) {
         setEmailReview(null)
         setNotice({ type: "success", text: "Dismissed Gmail suggestions." })
         return
       }
-      const result = await api.applyEmailSyncUpdates(updates)
+      const result = await api.applyEmailSyncUpdates(updates, imports)
       await refresh()
       const { profile } = await api.getProfile()
       setSyncMeta(profile?.applicationSync || null)
-      const n = result.count ?? result.updated?.length ?? 0
+      const nUp = result.count ?? result.updated?.length ?? 0
+      const nIn = result.importCount ?? result.imported?.length ?? 0
       setEmailReview(null)
+      const parts = []
+      if (nIn) parts.push(`added ${nIn} application${nIn === 1 ? "" : "s"}`)
+      if (nUp) parts.push(`updated ${nUp}`)
       setNotice({
         type: "success",
-        text: `Applied ${n} update${n === 1 ? "" : "s"} to your pipeline.`,
+        text: parts.length ? `Gmail sync: ${parts.join(", ")}.` : "Done.",
       })
     } catch (e) {
       setActionError(e.message || "Could not apply updates")
@@ -382,20 +408,22 @@ export default function Applications() {
 
   async function applySingleEmailReview(item) {
     if (!item) return
+    const isImport = item.kind === "import" || !item.applicationId
     setEmailApplying(true)
     setActionError(null)
     try {
-      await api.applyEmailSyncUpdates([item])
+      await api.applyEmailSyncUpdates(isImport ? [] : [item], isImport ? [item] : [])
       await refresh()
       const { profile } = await api.getProfile()
       setSyncMeta(profile?.applicationSync || null)
       setEmailReview((prev) => {
         if (!prev) return null
-        const next = prev.proposed.filter(
+        const proposed = (prev.proposed || []).filter(
           (p) => !(p.applicationId === item.applicationId && p.messageId === item.messageId)
         )
-        if (next.length === 0) return null
-        return { ...prev, proposed: next }
+        const imports = (prev.imports || []).filter((p) => p.messageId !== item.messageId)
+        if (!proposed.length && !imports.length) return null
+        return { ...prev, proposed, imports }
       })
     } catch (e) {
       setActionError(e.message || "Could not apply update")
@@ -405,13 +433,19 @@ export default function Applications() {
   }
 
   function dismissSingleEmailReview(item) {
+    const isImport = item.kind === "import" || !item.applicationId
     setEmailReview((prev) => {
       if (!prev) return null
-      const next = prev.proposed.filter(
-        (p) => !(p.applicationId === item.applicationId && p.messageId === item.messageId)
-      )
-      if (next.length === 0) return null
-      return { ...prev, proposed: next }
+      const proposed = isImport
+        ? prev.proposed || []
+        : (prev.proposed || []).filter(
+            (p) => !(p.applicationId === item.applicationId && p.messageId === item.messageId)
+          )
+      const imports = isImport
+        ? (prev.imports || []).filter((p) => p.messageId !== item.messageId)
+        : prev.imports || []
+      if (!proposed.length && !imports.length) return null
+      return { ...prev, proposed, imports }
     })
   }
 
@@ -788,36 +822,71 @@ export default function Applications() {
           Auto-sync status
         </CardTitle>
         <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--gb-text-muted)", lineHeight: 1.5, fontFamily: font.body }}>
-          We match updates to saved applications by company and role — you still review every change. Gmail sync needs{" "}
-          <strong style={{ fontWeight: 600 }}>read-only inbox</strong> access (reconnect Google once in Settings if prompted).
+          Sign-in with Google isn&apos;t enough — use <strong style={{ fontWeight: 600 }}>Connect Google</strong> below once
+          so GhostBuster can read recruiting mail (last ~90 days). We suggest <strong style={{ fontWeight: 600 }}>new
+          applications</strong> and <strong style={{ fontWeight: 600 }}>status updates</strong>; you accept what you want.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <button
-            type="button"
-            disabled={emailSyncing || !googleConnected}
-            onClick={syncFromGmail}
-            {...rowBtn(googleConnected, {
-              style: {
-                opacity: googleConnected ? 1 : 0.55,
-                cursor: googleConnected && !emailSyncing ? "pointer" : "not-allowed",
-              },
-            })}
-          >
-            {emailSyncing ? "Checking Gmail…" : "Check Gmail for updates"}
-          </button>
-          {!googleConnected && (
-            <span style={{ fontSize: 12, color: "var(--gb-text-faint)", fontFamily: font.body }}>
-              Connect Google in Settings to enable email sync.
-            </span>
+          {!googleConnected ? (
+            <button type="button" onClick={connectGoogleForApplications} {...primaryBtn()}>
+              Connect Google for Gmail sync
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={emailSyncing}
+              onClick={syncFromGmail}
+              {...rowBtn(true, {
+                style: {
+                  opacity: emailSyncing ? 0.65 : 1,
+                  cursor: emailSyncing ? "wait" : "pointer",
+                },
+              })}
+            >
+              {emailSyncing ? "Checking Gmail…" : "Import & update from Gmail"}
+            </button>
           )}
         </div>
-        {emailReview?.proposed?.length > 0 && (
+        {(emailReview?.proposed?.length > 0 || emailReview?.imports?.length > 0) && (
           <div className="gb-email-sync-review" role="region" aria-label="Gmail sync review">
             <p className="gb-email-sync-review__lede">
-              Accept updates you agree with. Skipped rows stay unchanged.
+              Accept rows you agree with. Edit company or role in your pipeline after importing if needed.
             </p>
             <ul className="gb-email-sync-review__list">
-              {emailReview.proposed.map((item) => (
+              {(emailReview.imports || []).map((item) => (
+                <li key={`import-${item.messageId}`} className="gb-email-sync-review__row">
+                  <div className="gb-email-sync-review__main">
+                    <strong className="gb-email-sync-review__job">
+                      {[item.role, item.company].filter(Boolean).join(" @ ") || "New application"}
+                    </strong>
+                    <span className="gb-email-sync-review__shift">
+                      Add to pipeline · {pipelineMeta(item.pipelineStatus)?.label || item.pipelineStatus}
+                    </span>
+                    <span className="gb-email-sync-review__subject" title={item.subject}>
+                      {item.subject || "Recruiting email"}
+                    </span>
+                  </div>
+                  <div className="gb-email-sync-review__actions">
+                    <button
+                      type="button"
+                      disabled={emailApplying}
+                      onClick={() => applySingleEmailReview(item)}
+                      {...primaryBtn({ sm: true })}
+                    >
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      disabled={emailApplying}
+                      onClick={() => dismissSingleEmailReview(item)}
+                      {...secondaryBtn({ sm: true })}
+                    >
+                      Skip
+                    </button>
+                  </div>
+                </li>
+              ))}
+              {(emailReview.proposed || []).map((item) => (
                 <li key={`${item.applicationId}-${item.messageId}`} className="gb-email-sync-review__row">
                   <div className="gb-email-sync-review__main">
                     <strong className="gb-email-sync-review__job">

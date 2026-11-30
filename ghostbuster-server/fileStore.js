@@ -186,7 +186,7 @@ exports.createApplication = async (_userId, body) => {
     url: typeof body?.url === "string" ? body.url.trim() : "",
     notes: typeof body?.notes === "string" ? body.notes.trim() : "",
     status,
-    source: ["ai", "search"].includes(body?.source) ? body.source : "manual",
+    source: ["ai", "search", "gmail"].includes(body?.source) ? body.source : "manual",
     createdAt: now,
     completedAt: status === "completed" ? now : "",
     fillStatus: "",
