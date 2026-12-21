@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { id: "assistant", label: "AI Assistant", icon: "auto_awesome" },
   { id: "radar", label: "Opportunity Radar", icon: "radar", countKey: "radar", badge: true },
   { id: "reminders", label: "Follow-ups", icon: "schedule", countKey: "followUps", warn: true },
+  { id: "feedback", label: "Feedback", icon: "rate_review" },
 ]
 
 // Sub-pages that belong to a nav item (so it stays highlighted).

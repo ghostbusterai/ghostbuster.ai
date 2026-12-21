@@ -1,5 +1,5 @@
 import DatePicker from "./DatePicker"
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { api } from "../api"
 import { readPreferences } from "../preferences"
 import {
@@ -11,7 +11,7 @@ import {
   formatDayIso,
 } from "../reminderUtils"
 import { generateAutoReminders, dismissAutoSuggestion } from "../autoReminders"
-import { cx, Icon, Button, Avatar, EmptyNote, Field, INPUT_CLASS, SELECT_CLASS, formatToday } from "./ui"
+import { cx, Icon, Button, Avatar, EmptyNote, INPUT_CLASS, SELECT_CLASS, formatToday } from "./ui"
 
 const noDash = (s) => String(s || "").replace(/\s*—\s*/g, ". ")
 
@@ -79,7 +79,6 @@ function waitingSince(r) {
   return `Sent ${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })} \u00b7 ${days}d waiting`
 }
 
-const emptyForm = () => ({ contactName: "", reason: "", dueDate: formatDayIso(new Date()) })
 
 export default function FollowUpsPage({ openContact, onDataChanged, openCompose }) {
   const [quick, setQuick] = useState(emptyQuick)
@@ -94,9 +93,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
   const [lastResumeUpdate, setLastResumeUpdate] = useState("")
   const [googleConnected, setGoogleConnected] = useState(false)
   const [filter, setFilter] = useState("active")
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState(emptyForm)
-  const [saving, setSaving] = useState(false)
+  const quickContactRef = useRef(null)
   const [editingId, setEditingId] = useState(null)
   const [editDate, setEditDate] = useState("")
   const [busyId, setBusyId] = useState(null)
@@ -195,7 +192,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
     setQuickBusy(true)
     const name = quick.contactName
     const ok = await run("quick", () =>
-      api.createReminder({ contactName: name, reason, customReason: reason, dueDate: quick.dueDate, priority: quick.priority, done: false })
+      api.createReminder({ contactName: name, reason, customReason: reason, dueDate: quick.dueDate, priority: quick.priority, done: false, syncToCalendar: readPreferences().defaultSyncToCalendar })
     )
     setQuickBusy(false)
     if (ok) {
@@ -210,33 +207,6 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [contacts, logs, reminders, lastResumeUpdate, dismissRev]
   )
-
-  async function createReminder(e) {
-    e.preventDefault()
-    if (!form.contactName || !form.reason.trim() || !form.dueDate) {
-      setError("Pick a contact, add a reason, and choose a due date.")
-      return
-    }
-    setSaving(true)
-    const ok = await run(
-      "new",
-      () =>
-        api.createReminder({
-          contactName: form.contactName,
-          reason: form.reason.trim(),
-          customReason: "",
-          dueDate: form.dueDate,
-          done: false,
-          syncToCalendar: readPreferences().defaultSyncToCalendar,
-        }),
-      "Reminder added."
-    )
-    setSaving(false)
-    if (ok) {
-      setForm(emptyForm())
-      setShowForm(false)
-    }
-  }
 
   function dismiss(s) {
     if (s?.suggestionKey) dismissAutoSuggestion(s.suggestionKey)
@@ -304,57 +274,20 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <Button icon="add_alert" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+          <Button
+            icon="add_alert"
+            onClick={() => {
+              const el = quickContactRef.current
+              if (!el) return
+              el.scrollIntoView({ behavior: "smooth", block: "center" })
+              setTimeout(() => el.focus(), 250)
+            }}
+          >
             New reminder
           </Button>
         </div>
       </section>
 
-      {showForm && (
-        <form
-          onSubmit={createReminder}
-          className="rounded-md bg-light-surface-container-lowest border border-lavender-border p-5 shadow-sm grid grid-cols-1 md:grid-cols-[1fr_2fr_auto] gap-4 items-end"
-        >
-          <Field label="Contact" htmlFor="fu-contact">
-            <select
-              id="fu-contact"
-              className={SELECT_CLASS}
-              value={form.contactName}
-              onChange={(e) => setForm({ ...form, contactName: e.target.value })}
-            >
-              <option value="">Choose a contact</option>
-              {[...contacts]
-                .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-                .map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                    {c.company ? ` (${c.company})` : ""}
-                  </option>
-                ))}
-            </select>
-          </Field>
-          <Field label="Reason" htmlFor="fu-reason">
-            <input
-              id="fu-reason"
-              className={INPUT_CLASS}
-              placeholder="Follow up on the referral"
-              value={form.reason}
-              onChange={(e) => setForm({ ...form, reason: e.target.value })}
-            />
-          </Field>
-          <Field label="Due date" htmlFor="fu-due">
-            <DatePicker id="fu-due" value={form.dueDate} onChange={(v) => setForm((f) => ({ ...f, dueDate: v }))} />
-          </Field>
-          <div className="md:col-span-3 flex justify-end gap-2">
-            <Button variant="tertiary" onClick={() => setShowForm(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save reminder"}
-            </Button>
-          </div>
-        </form>
-      )}
 
       {error && <EmptyNote icon="error">{error}</EmptyNote>}
       {notice && <EmptyNote icon="check_circle">{notice}</EmptyNote>}
@@ -700,6 +633,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
             openContact={openContact}
           />
           <section
+            id="add-reminder-section"
             aria-labelledby="add-reminder-heading"
             className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4"
           >
@@ -713,6 +647,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
               <label className="flex flex-col gap-1">
                 <span className="text-label-sm font-label text-light-on-surface">Contact</span>
                 <select
+                  ref={quickContactRef}
                   className={SELECT_CLASS}
                   value={quick.contactName}
                   onChange={(e) => setQuick((q) => ({ ...q, contactName: e.target.value }))}
@@ -765,7 +700,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                 disabled={quickBusy}
                 className="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
               >
-                <span className="text-label-lg font-label">{quickBusy ? "Adding..." : "Add reminder"}</span>
+                <span className="text-label-lg font-label">{quickBusy ? "Scheduling..." : "Schedule follow-up"}</span>
               </button>
               {quickMsg && (
                 <p role="status" className="text-body-sm font-body text-success">

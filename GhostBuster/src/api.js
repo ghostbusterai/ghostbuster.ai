@@ -216,6 +216,8 @@ export const api = {
   updateRadarSignal: (id, body) => request(`/api/radar/${id}`, { method: "PATCH", body: JSON.stringify(body || {}) }),
   // —— Promises made & received (routes/promises.js) ——
   /** { promises: [{id,direction:'made'|'received',text,contactId,contactName,dueHint,sourceLogId,done,createdAt}], refreshedAt } */
+  /** Anonymous feedback (routes/feedback.js): { type: 'feedback'|'bug'|'idea', message, name?, page? } */
+  sendFeedback: (body) => request("/api/feedback", { method: "POST", body: JSON.stringify(body) }),
   getPromises: () => request("/api/promises"),
   refreshPromises: () => request("/api/promises/refresh", { method: "POST", body: "{}" }),
   updatePromise: (id, body) => request(`/api/promises/${id}`, { method: "PATCH", body: JSON.stringify(body || {}) }),

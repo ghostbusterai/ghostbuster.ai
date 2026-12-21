@@ -32,6 +32,7 @@ import FollowUpsPage from "./pages/FollowUpsPage"
 import AssistantPage from "./pages/AssistantPage"
 import SettingsPage from "./pages/SettingsPage"
 import ConversationsPage from "./pages/ConversationsPage"
+import FeedbackPage from "./pages/FeedbackPage"
 import OpportunityRadarPage from "./pages/OpportunityRadarPage"
 import { Icon } from "./pages/ui"
 
@@ -416,6 +417,7 @@ export default function App() {
         {page === "assistant" && <AssistantPage {...pageProps} />}
         {page === "conversations" && <ConversationsPage {...pageProps} />}
         {page === "radar" && <OpportunityRadarPage {...pageProps} />}
+        {page === "feedback" && <FeedbackPage />}
         {page === "settings" && (
           <SettingsPage {...pageProps} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} />
         )}
