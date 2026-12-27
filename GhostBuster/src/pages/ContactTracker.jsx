@@ -1,6 +1,6 @@
 /**
  * Per-contact touchpoint tracking visuals (successor to the old Tracker page):
- *  - TouchpointTracker: full card for the contact profile (12-week rhythm chart, 7/30/90-day counts,
+ *  - TouchpointTracker: full card for the contact profile (12-week rhythm chart,
  *    warmth and days since last touch, next check-in due).
  *  - TouchpointSparkline: compact 12-week bars for contact cards in My Network.
  * Built from outreach logs ({contactId, contactedAt, channel, note}) and contact.lastContacted.
@@ -106,19 +106,6 @@ export function TouchpointTracker({ contact, logs, onLog }) {
         </div>
         <Badge tone={s.health.tone}>{s.health.label}</Badge>
       </header>
-
-      <div className="grid grid-cols-3 gap-2">
-        {[
-          ["7 days", s.d7],
-          ["30 days", s.d30],
-          ["90 days", s.d90],
-        ].map(([label, n]) => (
-          <div key={label} className="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 flex flex-col items-center">
-            <span className="font-headline text-headline-sm text-light-on-surface tabular-nums">{n}</span>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">{label}</span>
-          </div>
-        ))}
-      </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">

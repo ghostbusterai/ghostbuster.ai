@@ -149,7 +149,43 @@ const config = {
   },
 };
 
+/*
+ * Light/dark: every page class like bg-light-surface or text-lavender-soft points at a CSS
+ * variable. :root holds the light value and html[data-theme="dark"] (set by applyTheme in
+ * src/theme.js from Settings > Appearance) swaps in the design's dark palette, so pages need no
+ * dark: variants. Opacity modifiers (bg-lavender-soft/60) still work.
+ */
+const SHARED_DARK = {
+  'accent': '#A9A7F0',
+  'lavender-soft': '#24233F',
+  'lavender-border': '#38366A',
+  'success': '#6FD3A2',
+  'success-container': '#13301F',
+  'warning': '#F0B566',
+  'warning-container': '#3A2A12',
+}
+const channels = (hex) => {
+  const h = hex.replace('#', '')
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ')
+}
+const palette = config.theme.extend.colors
+const lightVars = {}
+const darkVars = {}
+for (const [name, value] of Object.entries({ ...palette })) {
+  if (name.startsWith('dark-')) continue
+  const token = name.replace(/^light-/, '')
+  const dark = name.startsWith('light-') ? palette[`dark-${token}`] : SHARED_DARK[name]
+  if (!dark) continue
+  lightVars[`--gb-c-${name}`] = channels(value)
+  darkVars[`--gb-c-${name}`] = channels(dark)
+  palette[name] = `rgb(var(--gb-c-${name}) / <alpha-value>)`
+}
+
 config.content = ["./index.html", "./src/**/*.{js,jsx}"];
-config.plugins = [require("@tailwindcss/forms"), require("@tailwindcss/container-queries")];
+config.plugins = [
+  require("@tailwindcss/forms"),
+  require("@tailwindcss/container-queries"),
+  ({ addBase }) => addBase({ ':root': lightVars, 'html[data-theme="dark"]': darkVars }),
+];
 
 module.exports = config;

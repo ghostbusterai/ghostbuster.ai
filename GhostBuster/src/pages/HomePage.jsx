@@ -596,7 +596,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                   <div className="flex items-center gap-2">
                     <span className={cx("inline-flex items-center gap-1.5 px-3 py-1 rounded-full tabular-nums", health.tone)}>
                       <span className="text-label-md font-label">
-                        {health.score} / 100 • {health.label}
+                        {health.score}% • {health.label}
                       </span>
                     </span>
                   </div>

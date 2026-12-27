@@ -7,8 +7,6 @@ import {
   normalizeProfile,
   readLocalProfile,
   saveLocalProfile,
-  isGettingStartedHidden,
-  restoreGettingStartedTutorial,
 } from "../profile"
 import { COMPOSE_TONES, readPreferences, savePreferences } from "../preferences"
 import AiMetricsCard from "../components/AiMetricsCard"
@@ -41,7 +39,7 @@ function ToggleRow({ title, detail, checked, onChange, disabled, className = "" 
   )
 }
 
-export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted }) {
+export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted, onOpenTutorial }) {
   const { colorScheme, setColorScheme } = useTheme()
   const [profile, setProfile] = useState(() => readLocalProfile())
   const [profileLoading, setProfileLoading] = useState(true)
@@ -134,7 +132,11 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
         /* ignore */
       }
     } else {
-      restoreGettingStartedTutorial()
+      try {
+        sessionStorage.removeItem(GETTING_STARTED_SESSION_KEY)
+      } catch {
+        /* ignore */
+      }
     }
     setTutorialBusy(false)
   }
@@ -190,7 +192,6 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
   }
 
   const displayName = name.trim() || user?.name || "Your account"
-  const tutorialHidden = isGettingStartedHidden(profile)
   const followupsOn = Boolean(google.gmailScan?.enabled)
 
   return (
@@ -339,15 +340,26 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                 )
               })}
             </div>
-            <div className="border-t border-light-outline-variant pt-3">
-              <ToggleRow
-                title="Show getting started on Home"
-                detail={tutorialHidden ? "The tutorial panel is hidden on Home." : "The tutorial panel is visible on Home."}
-                checked={!tutorialHidden}
-                disabled={profileLoading || tutorialBusy}
-                onChange={(v) => setTutorialHidden(!v)}
-              />
+          </section>
+
+          <section aria-labelledby="tutorial-heading" className={CARD}>
+            <CardHeader id="tutorial-heading" title="Tutorial" icon="school" />
+            <p className="text-body-sm font-body text-light-on-surface-variant">
+              A quick tour of Home, My Network, Touchpoints, the AI Assistant, Opportunity Radar and Follow-ups.
+            </p>
+            <div>
+              <Button icon="play_circle" variant="secondary" onClick={() => onOpenTutorial?.()}>
+                Open tutorial
+              </Button>
             </div>
+            <ToggleRow
+              className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-3.5"
+              title="Show the tutorial when I sign in"
+              detail={profile.hideGettingStarted ? "Turned off. You can still open it here any time." : "It opens after you sign in until you choose not to show it again."}
+              checked={!profile.hideGettingStarted}
+              disabled={profileLoading || tutorialBusy}
+              onChange={(v) => setTutorialHidden(!v)}
+            />
           </section>
         </div>
 

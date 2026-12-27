@@ -115,8 +115,9 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
   const [error, setError] = useState("")
   const [search, setSearch] = useState(searchQuery || "")
   const [company, setCompany] = useState("all")
-  const [view, setView] = useState("company")
+  const [view, setView] = useState("list")
   const [showGmail, setShowGmail] = useState(gmailReturnPending)
+  const [showFinder, setShowFinder] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [industry, setIndustry] = useState("all")
   const [relType, setRelType] = useState("all")
@@ -225,12 +226,20 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
             Add from Gmail
           </Button>
           <Button
-            variant="soft"
+            variant="secondary"
             icon="travel_explore"
+            iconClassName="text-light-primary"
+            aria-pressed={showFinder}
             onClick={() => {
-              const el = document.getElementById("web-finder-section")
-              el?.scrollIntoView({ behavior: "smooth", block: "center" })
-              el?.querySelector("input")?.focus({ preventScroll: true })
+              const opening = !showFinder
+              setShowFinder(opening)
+              if (opening) {
+                setTimeout(() => {
+                  const el = document.getElementById("web-finder-section")
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" })
+                  el?.querySelector("input")?.focus({ preventScroll: true })
+                }, 50)
+              }
             }}
           >
             Find people on web
@@ -257,7 +266,16 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
         </section>
       )}
 
-      <WebPeopleFinder onContactAdded={changed} />
+      {showFinder && (
+        <section aria-label="Find people on the web" className="flex flex-col gap-2">
+          <div className="flex justify-end">
+            <button type="button" onClick={() => setShowFinder(false)} className="text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface">
+              Close
+            </button>
+          </div>
+          <WebPeopleFinder onContactAdded={changed} />
+        </section>
+      )}
 
       <section aria-label="Search and filter contacts" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -273,14 +291,14 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
             />
           </label>
           <div className="flex flex-wrap items-center gap-2 shrink-0 self-end lg:self-auto" role="group" aria-label="View options">
-            <ViewButton active={view === "company"} icon="apartment" onClick={() => setView("company")}>
-              By company
+            <ViewButton active={view === "list"} icon="view_list" onClick={() => setView("list")}>
+              List
             </ViewButton>
             <ViewButton active={view === "grid"} icon="grid_view" onClick={() => setView("grid")}>
               Grid
             </ViewButton>
-            <ViewButton active={view === "list"} icon="view_list" onClick={() => setView("list")}>
-              List
+            <ViewButton active={view === "company"} icon="apartment" onClick={() => setView("company")}>
+              By company
             </ViewButton>
           </div>
         </div>

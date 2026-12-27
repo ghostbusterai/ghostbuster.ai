@@ -17,7 +17,7 @@ import { font } from "./theme"
 import GhostBusterLogo from "./components/GhostBusterLogo"
 import BrandName from "./components/BrandName"
 import { PAGE_PADDING_X } from "./layout"
-import { GETTING_STARTED_RESTORED_EVENT } from "./profile"
+import { GETTING_STARTED_RESTORED_EVENT, normalizeProfile, saveLocalProfile } from "./profile"
 import { api } from "./api"
 import { requestPendingFillReports } from "./autofillBridge"
 import { GMAIL_CONTACTS_RETURN_KEY } from "./components/GmailContacts"
@@ -31,6 +31,7 @@ import AddContactPage from "./pages/AddContactPage"
 import FollowUpsPage from "./pages/FollowUpsPage"
 import AssistantPage from "./pages/AssistantPage"
 import SettingsPage from "./pages/SettingsPage"
+import Tutorial, { tutorialShouldAutoOpen } from "./pages/Tutorial"
 import ConversationsPage from "./pages/ConversationsPage"
 import FeedbackPage from "./pages/FeedbackPage"
 import OpportunityRadarPage from "./pages/OpportunityRadarPage"
@@ -305,6 +306,23 @@ export default function App() {
     return () => window.removeEventListener(GETTING_STARTED_RESTORED_EVENT, goHome)
   }, [])
 
+  // Site tutorial: opens after sign-in until "Don't show this again" (saved on the profile).
+  const [tutorialOpen, setTutorialOpen] = useState(false)
+  useEffect(() => {
+    if (!authUser) return
+    let cancelled = false
+    api
+      .getProfile()
+      .then(({ profile }) => profile && saveLocalProfile(normalizeProfile(profile)))
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled && tutorialShouldAutoOpen()) setTutorialOpen(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authUser])
+
   // Sidebar counts: contacts, and follow-ups due today or overdue.
   useEffect(() => {
     if (!authUser) return
@@ -419,13 +437,15 @@ export default function App() {
         {page === "radar" && <OpportunityRadarPage {...pageProps} />}
         {page === "feedback" && <FeedbackPage />}
         {page === "settings" && (
-          <SettingsPage {...pageProps} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} />
+          <SettingsPage {...pageProps} onOpenTutorial={() => setTutorialOpen(true)} onLogout={handleLogout} onAccountDeleted={handleAccountDeleted} />
         )}
         {page === "tracker" && legacy(<Tracker />)}
         {page === "updates" && legacy(<Updates setPage={setPage} setComposePrefill={openCompose} />)}
         {page === "applications" && legacy(<Applications />)}
         {page === "about" && legacy(<About />)}
       </AppShell>
+
+      <Tutorial open={tutorialOpen} onClose={() => setTutorialOpen(false)} setPage={setPage} />
 
       {composeOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
