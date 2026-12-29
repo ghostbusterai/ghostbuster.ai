@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react"
 import { api } from "../api"
-import { getReminderDueStatus, daysOverdue, sortRemindersForDisplay } from "../reminderUtils"
+import { getReminderDueStatus, daysOverdue, daysUntilDue, sortRemindersForDisplay } from "../reminderUtils"
 import { cx, Icon, Avatar, EmptyNote, INPUT_CLASS, formatToday, greeting, healthOf, parseDay } from "./ui"
 import { RadarHomeCard, isActiveSignal, radarErrorMessage, useRadarSignals } from "./OpportunityRadarPage"
 import { RELATIONSHIP_TYPES } from "./AddContactPage"
 
 const DAY = 86400000
+/** Follow-ups due within this many days are listed on Home alongside today's and overdue ones. */
+const UPCOMING_DAYS = 7
 const noDash = (s) => String(s || "").replace(/\s*—\s*/g, ". ")
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`
 
@@ -354,6 +356,17 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
   }, [reminders])
   const overdueCount = due.filter((r) => getReminderDueStatus(r).overdue).length
   const todayCount = due.length - overdueCount
+  const upcoming = useMemo(
+    () =>
+      sortRemindersForDisplay(
+        reminders.filter((r) => {
+          const days = daysUntilDue(r)
+          return days != null && days > 0 && days <= UPCOMING_DAYS
+        })
+      ),
+    [reminders]
+  )
+  const listed = [...due, ...upcoming]
 
   const now = new Date()
   const contactedThisMonth = contacts.filter((c) => {
@@ -477,7 +490,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
     }
   }
 
-  const rows = due.filter((r) => {
+  const rows = listed.filter((r) => {
     const s = getReminderDueStatus(r)
     if (filter === "today") return s.dueToday
     if (filter === "overdue") return s.overdue
@@ -653,7 +666,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                   role="status"
                   className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-lavender-soft border border-lavender-border text-light-on-secondary-container tabular-nums"
                 >
-                  <span className="text-label-sm font-label">{due.length}</span>
+                  <span className="text-label-sm font-label">{listed.length}</span>
                 </span>
               </div>
               <div className="flex items-center gap-1.5" role="group" aria-label="Filter follow-ups">
@@ -687,14 +700,14 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
               </EmptyNote>
             ) : (
               <div className="w-full overflow-x-auto rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[540px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-light-outline-variant bg-light-surface-container-low/60">
-                      <th scope="col" className="py-3 px-4 text-light-on-surface-variant">
+                      <th scope="col" className="w-[31%] py-3 px-4 text-light-on-surface-variant">
                         <span className="text-label-md font-label">Contact</span>
                       </th>
-                      <th scope="col" className="py-3 px-4 text-light-on-surface-variant">
-                        <span className="text-label-md font-label">Context</span>
+                      <th scope="col" className="w-[30%] py-3 px-4 text-light-on-surface-variant">
+                        <span className="text-label-md font-label">Conversation context</span>
                       </th>
                       <th scope="col" aria-sort="ascending" className="py-3 px-4 text-light-primary">
                         <span className="text-label-md font-label">Due</span>
@@ -708,7 +721,9 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                     {rows.map((r) => {
                       const c = byName.get(String(r.contactName || "").trim().toLowerCase())
                       const sub = c ? [c.role, c.company].filter(Boolean).join(", ") : ""
-                      const overdue = getReminderDueStatus(r).overdue
+                      const { overdue, dueToday } = getReminderDueStatus(r)
+                      const daysLeft = daysUntilDue(r)
+                      const context = noDash(r.customReason || r.reason)
                       return (
                         <tr key={r.id} className="hover:bg-lavender-soft/30 transition-colors duration-state-change">
                           <td className="py-3.5 px-4">
@@ -731,8 +746,8 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                             </div>
                           </td>
                           <td className="py-3.5 px-4">
-                            <span className="text-body-sm font-body text-light-on-surface-variant">
-                              {noDash(r.customReason || r.reason)}
+                            <span className="block text-body-sm font-body leading-[21px] text-light-on-surface-variant">
+                              {context || "No context added"}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">
@@ -740,11 +755,15 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                               role="status"
                               className={cx(
                                 "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full tabular-nums",
-                                overdue ? "bg-light-error-container text-light-on-error-container" : "bg-warning-container text-warning"
+                                overdue
+                                  ? "bg-light-error-container text-light-on-error-container"
+                                  : dueToday
+                                    ? "bg-warning-container text-warning"
+                                    : "bg-lavender-soft border border-lavender-border text-light-on-secondary-container"
                               )}
                             >
                               <span className="text-label-sm font-label">
-                                {overdue ? `${daysOverdue(r)}d overdue` : "Due today"}
+                                {overdue ? `${daysOverdue(r)}d overdue` : dueToday ? "Due today" : `In ${plural(daysLeft, "day")}`}
                               </span>
                             </span>
                           </td>
