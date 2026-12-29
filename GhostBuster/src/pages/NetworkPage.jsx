@@ -226,16 +226,18 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
 
   const groups = useMemo(() => {
     const map = new Map()
+    const noCompany = [] // each of these people gets a card of their own, after the companies
     for (const c of visible) {
-      const key = (c.company || "").trim() || "No company listed"
+      const key = (c.company || "").trim()
+      if (!key) {
+        noCompany.push(["No company listed", [c]])
+        continue
+      }
       if (!map.has(key)) map.set(key, [])
       map.get(key).push(c)
     }
-    return [...map.entries()].sort((a, b) => {
-      if (a[0] === "No company listed") return 1
-      if (b[0] === "No company listed") return -1
-      return b[1].length - a[1].length || a[0].localeCompare(b[0])
-    })
+    const byCompany = [...map.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    return [...byCompany, ...noCompany]
   }, [visible])
 
   const filtered = search.trim() || company !== "all" || industry !== "all" || relType !== "all" || tag !== "all"
@@ -411,7 +413,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
       ) : view === "company" ? (
         <section aria-label="Contacts organized by company" className="columns-1 lg:columns-2 gap-6 -mb-6">
           {groups.map(([name, list]) => (
-            <div key={name} className="break-inside-avoid mb-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div key={list[0].id} className="break-inside-avoid mb-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
               <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-light-outline-variant">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-9 h-9 rounded bg-lavender-soft border border-lavender-border text-light-primary flex items-center justify-center shrink-0">
