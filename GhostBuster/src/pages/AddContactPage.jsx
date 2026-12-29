@@ -1,5 +1,6 @@
 import DatePicker from "./DatePicker"
-import TagPicker from "./TagPicker"
+import TagFields from "./TagPicker"
+import { MAX_TAGS } from "../tagOptions"
 import AudioRecorder from "./AudioRecorder"
 import React, { useState } from "react"
 import { api } from "../api"
@@ -14,7 +15,7 @@ function isoDay(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-const EMPTY = { name: "", email: "", phone: "", role: "", company: "", linkedin: "", notes: "", industry: "", relationshipType: "", location: "", interests: "", tags: "" }
+const EMPTY = { name: "", email: "", phone: "", role: "", company: "", linkedin: "", notes: "", industry: "", relationshipType: "", location: "", interests: "", tags: "", tagCategories: [] }
 
 export const INDUSTRIES = [
   "Technology", "Software", "Finance", "Fintech", "Consulting", "Healthcare", "Biotech", "Education", "Government",
@@ -24,13 +25,13 @@ export const RELATIONSHIP_TYPES = ["Inner circle", "Mentor", "Peer", "Recruiter"
 /** Explains tags wherever they're typed. */
 export const TAGS_HINT =
   "Tags are short labels that describe a contact's professional interests, relationship, expertise, or networking relevance. For example, Priya could have Product Management, Mentor, Technology."
-const splitList = (s) => {
+const splitList = (s, max = 12) => {
   const seen = new Set()
   return String(s || "")
     .split(",")
     .map((x) => x.trim())
     .filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()))
-    .slice(0, 12)
+    .slice(0, max)
 }
 const EMPTY_TOUCH = { enabled: false, channel: "Coffee chat", contactedAt: isoDay(), note: "" }
 
@@ -97,7 +98,8 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
       const payload = { ...form, name }
       for (const k of Object.keys(payload)) payload[k] = String(payload[k]).trim()
       payload.interests = splitList(form.interests)
-      payload.tags = splitList(form.tags)
+      payload.tags = splitList(form.tags, MAX_TAGS)
+      payload.tagCategories = form.tagCategories
       if (touch.enabled && touch.contactedAt) payload.lastContacted = touch.contactedAt
       const res = await api.createContact(payload)
       const id = res?.contact?.id
@@ -120,6 +122,33 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
   const roleLine = [form.role.trim(), form.company.trim()].filter(Boolean).join(" at ")
   const notes = form.notes.trim()
   const excerpt = notes.length > 220 ? `${notes.slice(0, 220).trimEnd()}...` : notes
+
+  // Duplicate and error messages, shown next to both save buttons.
+  const notices = (
+    <>
+      {duplicate && (
+        <div role="alert" className="rounded border border-warning/40 bg-warning-container p-3 flex flex-col gap-2">
+          <span className="text-body-sm font-body text-light-on-surface">
+            {duplicate.name}
+            {duplicate.company ? ` at ${duplicate.company}` : ""} is already in your network.
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => openContact(duplicate.id)}>
+              Open Existing
+            </Button>
+            <Button size="sm" variant="tertiary" type="submit">
+              Save Anyway
+            </Button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="rounded border border-light-error/40 bg-light-error-container px-3 py-2 text-body-sm font-body text-light-error">
+          {error}
+        </div>
+      )}
+    </>
+  )
 
   return (
     <>
@@ -223,11 +252,26 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 <input type="text" value={form.interests} onChange={set("interests")} placeholder="e.g., Trail running, brutalist architecture" className={INPUT_CLASS} />
                 <span className="text-body-sm font-body text-light-on-surface-variant">Separate interests with commas.</span>
               </label>
-              <div className="sm:col-span-2 flex flex-col gap-1.5">
-                <label htmlFor="add-tags" className="text-label-md font-label text-light-on-surface">Tags</label>
-                <TagPicker id="add-tags" describedBy="add-tags-hint" value={splitList(form.tags)} onChange={(tags) => setForm((f) => ({ ...f, tags: tags.join(", ") }))} />
-                <span id="add-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</span>
-              </div>
+              <fieldset className="sm:col-span-2 min-w-0 flex flex-col gap-3 pt-4 border-t border-light-outline-variant">
+                <legend className="sr-only">Tags</legend>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-title-sm font-title text-light-on-surface">Tags</h3>
+                  <p id="add-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</p>
+                </div>
+                <TagFields
+                  idPrefix="add-tags"
+                  describedBy="add-tags-hint"
+                  tags={splitList(form.tags, MAX_TAGS)}
+                  tagCategories={form.tagCategories}
+                  onChange={(tags, tagCategories) => setForm((f) => ({ ...f, tags: tags.join(", "), tagCategories }))}
+                />
+              </fieldset>
+            </div>
+            {notices}
+            <div className="flex justify-end pt-4 border-t border-light-outline-variant">
+              <Button type="submit" icon="check_circle" disabled={saving || !form.name.trim()}>
+                {saving ? "Saving..." : "Save Contact"}
+              </Button>
             </div>
           </section>
 
@@ -314,7 +358,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                   </div>
                   <div className="flex flex-col gap-0.5">
                     <span className="text-label-sm font-label text-light-primary">Tags</span>
-                    <span className="text-body-sm font-body text-light-on-surface-variant break-words">{splitList(form.tags).join(", ") || "None added"}</span>
+                    <span className="text-body-sm font-body text-light-on-surface-variant break-words">{splitList(form.tags, MAX_TAGS).join(", ") || "None added"}</span>
                   </div>
                 </div>
                 {(form.industry || form.location.trim()) && (
@@ -352,27 +396,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
               )}
             </div>
 
-            {duplicate && (
-              <div role="alert" className="rounded border border-warning/40 bg-warning-container p-3 flex flex-col gap-2">
-                <span className="text-body-sm font-body text-light-on-surface">
-                  {duplicate.name}
-                  {duplicate.company ? ` at ${duplicate.company}` : ""} is already in your network.
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="secondary" onClick={() => openContact(duplicate.id)}>
-                    Open Existing
-                  </Button>
-                  <Button size="sm" variant="tertiary" type="submit">
-                    Save Anyway
-                  </Button>
-                </div>
-              </div>
-            )}
-            {error && (
-              <div role="alert" className="rounded border border-light-error/40 bg-light-error-container px-3 py-2 text-body-sm font-body text-light-error">
-                {error}
-              </div>
-            )}
+            {notices}
 
             <div className="flex flex-col gap-2.5 pt-1">
               <button

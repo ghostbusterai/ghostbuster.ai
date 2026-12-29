@@ -1,10 +1,10 @@
 import { INDUSTRIES, RELATIONSHIP_TYPES } from "./AddContactPage"
-import { TouchpointSparkline } from "./ContactTracker"
+import { tagCategory } from "../tagOptions"
 import React, { useEffect, useMemo, useState } from "react"
 import { api } from "../api"
 import WebPeopleFinder from "./WebPeopleFinder"
 import GmailContacts, { GMAIL_CONTACTS_RETURN_KEY } from "../components/GmailContacts"
-import { cx, Icon, Button, Avatar, Badge, formatDate, healthOf } from "./ui"
+import { cx, Icon, Button, Avatar, Badge, formatDate } from "./ui"
 import ContactAvatar from "./ContactAvatar"
 import ImportContactsModal from "./ImportContactsModal"
 
@@ -12,16 +12,6 @@ const NO_COMPANY = "__none__"
 
 const FILTER_SELECT =
   "w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-
-function StatusBadge({ contact }) {
-  if (contact.source === "gmail") return <Badge tone="lavender" className="shrink-0">From Gmail</Badge>
-  const h = healthOf(contact)
-  return (
-    <Badge tone={h.tone} className="shrink-0">
-      {h.label}
-    </Badge>
-  )
-}
 
 function lastLabel(c) {
   return c.lastContacted ? `Last: ${formatDate(c.lastContacted)}` : "Last: not yet"
@@ -85,13 +75,54 @@ function FilterSelect({ label, value, onChange, allLabel, options }) {
   )
 }
 
+const RELATIONSHIP_TONES = { advisor: "success", mentor: "success", peer: "neutral", alumni: "neutral", other: "neutral" }
+
 function RelationshipBadge({ contact }) {
-  if (!contact.relationshipType) return null
+  const relationship = (contact.relationshipType || "").trim()
+  if (!relationship) return null
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-lavender-soft border border-lavender-border text-light-on-secondary-container shrink-0">
-      <span className="text-label-sm font-label">{contact.relationshipType}</span>
-    </span>
+    <Badge tone={RELATIONSHIP_TONES[relationship.toLowerCase()] || "lavender"} className="shrink-0 capitalize">
+      {relationship}
+    </Badge>
   )
+}
+
+/** The industry most of a company's contacts share, from their Industry field or an Industry tag. */
+function companyIndustry(list) {
+  const counts = new Map()
+  for (const c of list) {
+    const name = (c.industry || "").trim() || (c.tags || []).find((t) => tagCategory(String(t), c.tagCategories) === "Industry")
+    if (name) counts.set(name, (counts.get(name) || 0) + 1)
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || ""
+}
+
+/** By Company view: one contact inside a company card. */
+function CompanyContact({ contact: c, onOpen }) {
+  return (
+    <article className="rounded-md bg-light-surface-container-low/50 border border-light-outline-variant p-4 flex flex-col gap-3 hover:border-lavender-border transition-colors duration-state-change">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <ContactAvatar contact={c} size={40} />
+          <div className="flex flex-col min-w-0">
+            <h3 className="text-title-sm font-title text-light-on-surface truncate">{c.name}</h3>
+            <p className="text-body-sm font-body text-light-on-surface-variant truncate">{c.role || "No role listed"}</p>
+          </div>
+        </div>
+        <RelationshipBadge contact={c} />
+      </div>
+      {c.notes && <p className="text-body-sm font-body text-light-on-surface-variant text-pretty line-clamp-2">{c.notes}</p>}
+      <footer className="mt-auto pt-2.5 border-t border-light-outline-variant flex items-center justify-between gap-2">
+        <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{lastLabel(c)}</span>
+        <OpenProfile compact onClick={onOpen} />
+      </footer>
+    </article>
+  )
+}
+
+/** List view: tags then notes on one line. Tags go first so a long note can't push them out of sight. */
+function notesAndTags(c) {
+  return [...(c.tags || []).slice(0, 3), c.notes].map((v) => String(v || "").trim()).filter(Boolean).join(" • ")
 }
 
 function TagChips({ tags, max = 3 }) {
@@ -100,7 +131,7 @@ function TagChips({ tags, max = 3 }) {
   return (
     <div className="flex flex-wrap gap-1.5 mt-1">
       {list.slice(0, max).map((t) => (
-        <span key={t} className="inline-flex items-center px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+        <span key={t} className="inline-flex items-center px-2 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant">
           <span className="text-label-sm font-label">{t}</span>
         </span>
       ))}
@@ -111,7 +142,7 @@ function TagChips({ tags, max = 3 }) {
 
 export default function NetworkPage({ setPage, openContact, searchQuery, onDataChanged }) {
   const [contacts, setContacts] = useState(null)
-  const [logs, setLogs] = useState([]) // outreach logs, for each contact's touchpoint sparkline
+  const [logs, setLogs] = useState([]) // outreach logs, so search can look through conversation notes
   const [error, setError] = useState("")
   const [search, setSearch] = useState(searchQuery || "")
   const [company, setCompany] = useState("all")
@@ -166,6 +197,12 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
   const relTypes = useMemo(() => [...new Set([...RELATIONSHIP_TYPES, ...optionsOf((c) => c.relationshipType)])], [all])
   const tagOptions = useMemo(() => optionsOf((c) => c.tags), [all])
 
+  const logNotes = useMemo(() => {
+    const map = new Map()
+    for (const l of logs) if (l.note) map.set(String(l.contactId), `${map.get(String(l.contactId)) || ""} ${l.note}`)
+    return map
+  }, [logs])
+
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase()
     return all
@@ -177,7 +214,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
         if (relType !== "all" && (c.relationshipType || "") !== relType) return false
         if (tag !== "all" && !(c.tags || []).some((t) => String(t).trim() === tag)) return false
         if (!q) return true
-        return [c.name, c.company, c.role, c.email, c.notes, c.linkedin, c.website, c.industry, c.location, c.relationshipType, (c.tags || []).join(" "), (c.interests || []).join(" ")].some((v) =>
+        return [c.name, c.company, c.role, c.email, c.notes, c.linkedin, c.website, c.industry, c.location, c.relationshipType, (c.tags || []).join(" "), (c.interests || []).join(" "), logNotes.get(String(c.id))].some((v) =>
           String(v || "").toLowerCase().includes(q)
         )
       })
@@ -185,7 +222,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
         const pin = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
         return pin || String(a.name || "").localeCompare(String(b.name || ""))
       })
-  }, [all, search, company, industry, relType, tag])
+  }, [all, search, company, industry, relType, tag, logNotes])
 
   const groups = useMemo(() => {
     const map = new Map()
@@ -286,19 +323,19 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search contacts"
-              placeholder="Search by name, company, role, email, or notes..."
+              placeholder="Search by name, company, skills, interests, or conversation notes..."
               className="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-10 pr-4 py-2.5 text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant/80 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change"
             />
           </label>
           <div className="flex flex-wrap items-center gap-2 shrink-0 self-end lg:self-auto" role="group" aria-label="View options">
-            <ViewButton active={view === "list"} icon="view_list" onClick={() => setView("list")}>
-              List
+            <ViewButton active={view === "company"} icon="apartment" onClick={() => setView("company")}>
+              By Company
             </ViewButton>
             <ViewButton active={view === "grid"} icon="grid_view" onClick={() => setView("grid")}>
               Grid
             </ViewButton>
-            <ViewButton active={view === "company"} icon="apartment" onClick={() => setView("company")}>
-              By Company
+            <ViewButton active={view === "list"} icon="view_list" onClick={() => setView("list")}>
+              List
             </ViewButton>
           </div>
         </div>
@@ -323,7 +360,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
           <p className="text-body-sm font-body text-light-on-surface-variant tabular-nums" aria-live="polite">
             {contacts == null
               ? "Loading contacts..."
-              : `Showing ${visible.length} ${visible.length === 1 ? "contact" : "contacts"} (${all.length} total)`}
+              : `Showing ${visible.length} ${visible.length === 1 ? "contact" : "contacts"} (${all.length} total in network)`}
           </p>
           {filtered && (
             <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1 text-light-primary hover:underline">
@@ -372,15 +409,18 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
           )}
         </section>
       ) : view === "company" ? (
-        <section aria-label="Contacts organized by company" className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <section aria-label="Contacts organized by company" className="columns-1 lg:columns-2 gap-6 -mb-6">
           {groups.map(([name, list]) => (
-            <div key={name} className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
+            <div key={name} className="break-inside-avoid mb-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
               <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-light-outline-variant">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-9 h-9 rounded bg-lavender-soft border border-lavender-border text-light-primary flex items-center justify-center shrink-0">
                     <Icon name="apartment" size={18} />
                   </span>
-                  <h2 className="text-title-md font-title text-light-on-surface truncate min-w-0">{name}</h2>
+                  <div className="flex flex-col min-w-0">
+                    <h2 className="text-title-md font-title text-light-on-surface truncate">{name}</h2>
+                    {companyIndustry(list) && <p className="text-body-sm font-body text-light-on-surface-variant truncate">{companyIndustry(list)}</p>}
+                  </div>
                 </div>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant tabular-nums">
                   <span className="text-label-sm font-label">
@@ -388,34 +428,9 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
                   </span>
                 </span>
               </header>
-              <div className="grid grid-cols-1 gap-4 flex-1">
+              <div className="grid grid-cols-1 gap-4">
                 {list.map((c) => (
-                  <article key={c.id} className="rounded-md bg-light-surface-container-low/50 border border-light-outline-variant p-4 flex flex-col justify-between gap-3 hover:border-lavender-border transition-colors duration-state-change">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <ContactAvatar contact={c} size={40} />
-                          <div className="flex flex-col min-w-0">
-                            <h3 className="text-title-sm font-title text-light-on-surface truncate">{c.name}</h3>
-                            <p className="text-body-sm font-body text-light-on-surface-variant truncate">{c.role || "No role listed"}</p>
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-1 shrink-0">
-                          <StatusBadge contact={c} />
-                          <RelationshipBadge contact={c} />
-                        </div>
-                      </div>
-                      {c.notes && <p className="text-body-sm font-body text-light-on-surface-variant text-pretty line-clamp-3">{c.notes}</p>}
-                      <TagChips tags={c.tags} />
-                    </div>
-                    <footer className="pt-2.5 border-t border-light-outline-variant flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-3 min-w-0">
-                        <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{lastLabel(c)}</span>
-                        <TouchpointSparkline contact={c} logs={logs} />
-                      </span>
-                      <OpenProfile compact onClick={() => openContact(c.id)} />
-                    </footer>
-                  </article>
+                  <CompanyContact key={c.id} contact={c} onOpen={() => openContact(c.id)} />
                 ))}
               </div>
             </div>
@@ -436,19 +451,13 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <StatusBadge contact={c} />
-                    <RelationshipBadge contact={c} />
-                  </div>
+                  <RelationshipBadge contact={c} />
                 </header>
-                {c.notes && <p className="text-body-sm font-body text-light-on-surface-variant text-pretty line-clamp-3">{c.notes}</p>}
+                {c.notes && <p className="text-body-sm font-body text-light-on-surface-variant text-pretty line-clamp-2">{c.notes}</p>}
                 <TagChips tags={c.tags} />
               </div>
               <footer className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
-                <span className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{lastLabel(c)}</span>
-                  <TouchpointSparkline contact={c} logs={logs} />
-                </span>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{lastLabel(c)}</span>
                 <OpenProfile onClick={() => openContact(c.id)} />
               </footer>
             </article>
@@ -460,7 +469,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-light-outline-variant bg-light-surface-container-low/60">
-                  {["Contact", "Company", "Status", "Notes", "Last Contacted", "12-week Rhythm"].map((h) => (
+                  {["Contact", "Company", "Relationship", "Notes & Tags", "Last Contacted"].map((h) => (
                     <th key={h} scope="col" className="py-3 px-4 text-light-on-surface-variant">
                       <span className="text-label-md font-label">{h}</span>
                     </th>
@@ -486,22 +495,15 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
                       <span className="text-body-sm font-body text-light-on-surface">{c.company || ""}</span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="flex flex-wrap items-center gap-1">
-                        <StatusBadge contact={c} />
-                        <RelationshipBadge contact={c} />
-                      </div>
+                      <RelationshipBadge contact={c} />
                     </td>
                     <td className="py-3.5 px-4 max-w-xs">
-                      <span className="text-body-sm font-body text-light-on-surface-variant truncate block">{c.notes || ""}</span>
-                      <TagChips tags={c.tags} max={2} />
+                      <span title={notesAndTags(c)} className="text-body-sm font-body text-light-on-surface-variant truncate block">{notesAndTags(c)}</span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
                       <span className="font-mono text-mono-sm text-light-on-surface-variant">
                         {c.lastContacted ? formatDate(c.lastContacted) : "Not yet"}
                       </span>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <TouchpointSparkline contact={c} logs={logs} />
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <OpenProfile onClick={() => openContact(c.id)} />

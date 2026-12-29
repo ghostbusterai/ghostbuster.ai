@@ -53,23 +53,35 @@ export const TAG_GROUPS = [
   },
 ]
 
-const CANONICAL = new Map(TAG_GROUPS.flatMap((g) => g.tags.map((t) => [t.toLowerCase(), t])))
+/** Most tags one contact can have, across all categories. Keep in step with ghostbuster-server/contactFields.js. */
+export const MAX_TAGS = 30
+
+const same = (a, b) => a.toLowerCase() === b.toLowerCase()
+const KNOWN = new Map(TAG_GROUPS.flatMap((g) => g.tags.map((tag) => [tag.toLowerCase(), { tag, category: g.category }])))
 
 /** The suggested spelling when the text matches a suggestion ("mentor" -> "Mentor"), otherwise the text as typed. */
 export function canonicalTag(text) {
   const t = String(text || "").replace(/,/g, " ").replace(/\s+/g, " ").trim()
-  return CANONICAL.get(t.toLowerCase()) || t
+  return KNOWN.get(t.toLowerCase())?.tag || t
 }
 
-/** Groups narrowed to what's typed. Matches the start of any word first; typing a category name shows that whole category. */
-export function matchTags(query, selected = []) {
+/** Which dropdown a tag belongs in: where it was typed, else its suggested category, else "" (e.g. from a CSV import). */
+export function tagCategory(tag, tagCategories = []) {
+  return (tagCategories || []).find((c) => same(c.tag, tag))?.category || KNOWN.get(tag.toLowerCase())?.category || ""
+}
+
+/** Remembers categories only for tags that aren't already suggested under that category. */
+export function rememberCategories(tags, categoryOf) {
+  return tags
+    .map((tag) => ({ tag, category: categoryOf(tag) }))
+    .filter(({ tag, category }) => category && KNOWN.get(tag.toLowerCase())?.category !== category)
+}
+
+/** One category's suggestions, narrowed to what's typed. Matches the start of any word first. */
+export function matchTags(category, query, taken = []) {
   const q = String(query || "").trim().toLowerCase()
-  const taken = new Set(selected.map((t) => t.toLowerCase()))
-  const open = TAG_GROUPS.map((g) => ({ ...g, tags: g.tags.filter((t) => !taken.has(t.toLowerCase())) }))
-  if (!q) return open.filter((g) => g.tags.length)
-  const starts = (s) => s.toLowerCase().startsWith(q) || s.toLowerCase().includes(` ${q}`)
-  const narrow = (test) =>
-    open.map((g) => ({ ...g, tags: starts(g.category) ? g.tags : g.tags.filter(test) })).filter((g) => g.tags.length)
-  const best = narrow(starts)
-  return best.length ? best : narrow((t) => t.toLowerCase().includes(q))
+  const open = (TAG_GROUPS.find((g) => g.category === category)?.tags || []).filter((t) => !taken.some((x) => same(x, t)))
+  if (!q) return open
+  const best = open.filter((t) => t.toLowerCase().startsWith(q) || t.toLowerCase().includes(` ${q}`))
+  return best.length ? best : open.filter((t) => t.toLowerCase().includes(q))
 }

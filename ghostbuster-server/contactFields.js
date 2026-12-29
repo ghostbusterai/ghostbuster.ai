@@ -29,8 +29,21 @@ function cleanPhotoUrl(value) {
   return /^https?:\/\//i.test(v) ? v : ""
 }
 
+const MAX_TAGS = 30
+const TAG_CATEGORIES = ["Industry", "Expertise", "Relationship", "Networking Goals", "Interests", "Priority"]
+
+/** Which category a custom tag was typed under: [{ tag, category }]. */
+function cleanTagCategories(value) {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((c) => ({ tag: cleanList([c?.tag])[0] || "", category: TAG_CATEGORIES.find((t) => t === c?.category) || "" }))
+    .filter((c) => c.tag && c.category)
+    .slice(0, MAX_TAGS)
+}
+
 const NORMALIZERS = {
-  tags: (v) => cleanList(v),
+  tags: (v) => cleanList(v, MAX_TAGS),
+  tagCategories: cleanTagCategories,
   industry: (v) => cleanString(v, 80),
   relationshipType,
   interests: (v) => cleanList(v),

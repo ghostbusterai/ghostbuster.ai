@@ -1,16 +1,50 @@
 /**
- * Tag field: chosen tags as removable chips, plus a dropdown of suggestions grouped by category that
- * narrows while typing. "Other" (or typing something that isn't listed) adds a custom tag.
+ * Contact tags: one searchable dropdown per category. Chosen tags show as removable chips, suggestions
+ * narrow while typing, and "Other" (or typing something that isn't listed) adds a custom tag.
  */
 import React, { useEffect, useId, useRef, useState } from "react"
-import { canonicalTag, matchTags } from "../tagOptions"
+import { MAX_TAGS, TAG_GROUPS, canonicalTag, matchTags, rememberCategories, tagCategory } from "../tagOptions"
 import { cx, Icon } from "./ui"
 
-// Same limits the server applies when saving.
-const MAX_TAGS = 12
+// Same limit the server applies when saving.
 const MAX_LENGTH = 40
 
-export default function TagPicker({ id, value, onChange, describedBy }) {
+/** All the category dropdowns. tags: every tag; tagCategories: [{ tag, category }] for custom ones. */
+export default function TagFields({ idPrefix, tags, tagCategories, onChange, describedBy }) {
+  const categoryOf = (t) => tagCategory(t, tagCategories)
+  const uncategorized = tags.filter((t) => !categoryOf(t))
+  const update = (category, next) => {
+    const all = [...tags.filter((t) => categoryOf(t) !== category || next.includes(t)), ...next.filter((t) => !tags.includes(t))]
+    onChange(all, rememberCategories(all, (t) => (next.includes(t) ? category : categoryOf(t))))
+  }
+  const field = (category, label) => {
+    const id = `${idPrefix}-${label.toLowerCase().replace(/\s+/g, "-")}`
+    return (
+      <div key={label} className="flex flex-col gap-1.5 min-w-0">
+        <label htmlFor={id} className="text-label-md font-label text-light-on-surface">
+          {label}
+        </label>
+        <TagPicker
+          id={id}
+          category={category}
+          value={tags.filter((t) => categoryOf(t) === category)}
+          allTags={tags}
+          categoryOf={categoryOf}
+          onChange={(next) => update(category, next)}
+          describedBy={describedBy}
+        />
+      </div>
+    )
+  }
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {TAG_GROUPS.map((g) => field(g.category, g.category))}
+      {uncategorized.length > 0 && field("", "Other Tags")}
+    </div>
+  )
+}
+
+function TagPicker({ id, category, value, allTags, categoryOf, onChange, describedBy }) {
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -19,15 +53,15 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
   const listRef = useRef(null)
   const listId = useId()
 
-  const full = value.length >= MAX_TAGS
+  const full = allTags.length >= MAX_TAGS
   const typed = canonicalTag(query)
-  const has = (t) => value.some((v) => v.toLowerCase() === t.toLowerCase())
-  const groups = custom ? [] : matchTags(query, value)
-  const listed = groups.flatMap((g) => g.tags)
+  const has = (t) => allTags.some((v) => v.toLowerCase() === t.toLowerCase())
+  const listed = custom ? [] : matchTags(category, query, allTags)
+  const elsewhere = typed && has(typed) && !value.some((v) => v.toLowerCase() === typed.toLowerCase())
   const canAddTyped = Boolean(typed) && !has(typed) && !listed.includes(typed)
   // Keyboard order: every suggestion, then the "Other" row.
   const options = [...listed.map((tag) => ({ tag })), ...(canAddTyped ? [{ tag: typed }] : !typed && !custom ? [{ other: true }] : [])]
-  const showList = open && !full && options.length > 0
+  const showList = open && !full && (options.length > 0 || elsewhere)
 
   useEffect(() => {
     if (active >= 0) listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" })
@@ -43,6 +77,8 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
     const tag = canonicalTag(text)
     if (tag && !has(tag) && !full) onChange([...value, tag])
     reset()
+    // Close so the list doesn't cover the dropdowns below; typing or clicking opens it again.
+    setOpen(false)
   }
 
   function choose(option) {
@@ -61,7 +97,8 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
       const next = [...value]
       for (const p of parts.slice(0, -1)) {
         const tag = canonicalTag(p).slice(0, MAX_LENGTH).trim()
-        if (tag && next.length < MAX_TAGS && !next.some((v) => v.toLowerCase() === tag.toLowerCase())) next.push(tag)
+        const room = allTags.length + next.length - value.length < MAX_TAGS
+        if (tag && room && !has(tag) && !next.some((v) => v.toLowerCase() === tag.toLowerCase())) next.push(tag)
       }
       if (next.length !== value.length) onChange(next)
       reset()
@@ -79,7 +116,7 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
     if (e.nativeEvent.isComposing) return
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault()
-      if (!showList) return setOpen(true)
+      if (!showList || !options.length) return setOpen(true)
       const step = e.key === "ArrowDown" ? 1 : -1
       setActive((i) => (i < 0 ? (step > 0 ? 0 : options.length - 1) : (i + step + options.length) % options.length))
     } else if (e.key === "Enter") {
@@ -169,8 +206,8 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
             else reset()
             setOpen(false)
           }}
-          placeholder={full ? `Up to ${MAX_TAGS} tags` : custom ? "Type your own tag, then press Enter" : value.length ? "Add another tag" : "Choose or type a tag"}
-          className="flex-1 min-w-[9rem] border-0 bg-transparent p-0 py-0.5 text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:ring-0"
+          placeholder={full ? `Up to ${MAX_TAGS} tags` : custom ? "Type your own, press Enter" : value.length ? "Add another" : "Choose or type"}
+          className="flex-1 min-w-[6rem] border-0 bg-transparent p-0 py-0.5 text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:ring-0"
         />
         <Icon name="expand_more" size={20} className="text-light-on-surface-variant pointer-events-none" />
       </div>
@@ -180,20 +217,18 @@ export default function TagPicker({ id, value, onChange, describedBy }) {
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label="Tag suggestions"
+          aria-label={`${category || "Tag"} suggestions`}
           onMouseDown={(e) => e.preventDefault()}
           className="absolute z-50 left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg p-1.5"
         >
-          {groups.map((g) => (
-            <div key={g.category} role="group" aria-label={g.category} className="pb-1">
-              <div aria-hidden="true" className="px-3 pt-2 pb-1 text-label-sm font-label text-light-primary">
-                {g.category}
-              </div>
-              {g.tags.map((tag) => row({ tag }, tag))}
-            </div>
-          ))}
+          {listed.map((tag) => row({ tag }, tag))}
+          {elsewhere && (
+            <p className="px-3 py-1.5 text-body-sm font-body text-light-on-surface-variant">
+              “{typed}” is already added{categoryOf(typed) ? ` under ${categoryOf(typed)}` : ""}.
+            </p>
+          )}
           {canAddTyped && (
-            <div className={cx(groups.length > 0 && "border-t border-light-outline-variant pt-1")}>{row({ tag: typed }, `Other: Add “${typed}”`, "add")}</div>
+            <div className={cx(listed.length > 0 && "border-t border-light-outline-variant pt-1")}>{row({ tag: typed }, `Other: Add “${typed}”`, "add")}</div>
           )}
           {!typed && !custom && (
             <div className="sticky -bottom-1.5 -mx-1.5 -mb-1.5 p-1.5 border-t border-light-outline-variant bg-light-surface-container-lowest">

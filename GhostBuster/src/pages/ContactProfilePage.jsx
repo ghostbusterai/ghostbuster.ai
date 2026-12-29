@@ -6,16 +6,17 @@ import { api } from "../api"
 import { capitalizeName, nameInputValue } from "../nameCase"
 import { cx, CountBadge, Icon, Button, Avatar, Badge, Field, INPUT_CLASS, EmptyNote, LavenderPanel, parseDay, daysSince, formatDate, healthOf } from "./ui"
 import ContactAvatar from "./ContactAvatar"
-import TagPicker from "./TagPicker"
+import TagFields from "./TagPicker"
+import { MAX_TAGS } from "../tagOptions"
 import { INDUSTRIES, RELATIONSHIP_TYPES, TAGS_HINT } from "./AddContactPage"
 
-const splitList = (s) => {
+const splitList = (s, max = 12) => {
   const seen = new Set()
   return String(s || "")
     .split(",")
     .map((x) => x.trim())
     .filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()))
-    .slice(0, 12)
+    .slice(0, max)
 }
 
 function memoryErrorMessage(err) {
@@ -259,6 +260,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
       location: contact.location || "",
       interests: (contact.interests || []).join(", "),
       tags: (contact.tags || []).join(", "),
+      tagCategories: contact.tagCategories || [],
     })
     setEditing(true)
     setNotice("")
@@ -275,7 +277,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
         name: capitalizeName(form.name.trim()),
         location: (form.location || "").trim(),
         interests: splitList(form.interests),
-        tags: splitList(form.tags),
+        tags: splitList(form.tags, MAX_TAGS),
       })
       setEditing(false)
       setNotice("Contact updated.")
@@ -572,10 +574,20 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
             <Field label="Interests (Comma Separated)" htmlFor="edit-interests" className="sm:col-span-2">
               <input id="edit-interests" type="text" value={form.interests} onChange={(e) => setForm((f) => ({ ...f, interests: e.target.value }))} className={INPUT_CLASS} />
             </Field>
-            <Field label="Tags" htmlFor="edit-tags" className="sm:col-span-2">
-              <TagPicker id="edit-tags" describedBy="edit-tags-hint" value={splitList(form.tags)} onChange={(tags) => setForm((f) => ({ ...f, tags: tags.join(", ") }))} />
-              <p id="edit-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</p>
-            </Field>
+            <fieldset className="sm:col-span-2 min-w-0 flex flex-col gap-3 py-4 border-y border-light-outline-variant">
+              <legend className="sr-only">Tags</legend>
+              <div className="flex flex-col gap-1">
+                <h3 className="text-title-sm font-title text-light-on-surface">Tags</h3>
+                <p id="edit-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</p>
+              </div>
+              <TagFields
+                idPrefix="edit-tags"
+                describedBy="edit-tags-hint"
+                tags={splitList(form.tags, MAX_TAGS)}
+                tagCategories={form.tagCategories}
+                onChange={(tags, tagCategories) => setForm((f) => ({ ...f, tags: tags.join(", "), tagCategories }))}
+              />
+            </fieldset>
             <Field label="Notes" htmlFor="edit-notes" className="sm:col-span-2">
               <textarea id="edit-notes" rows={4} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} className={INPUT_CLASS} />
             </Field>
