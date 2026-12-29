@@ -21,11 +21,17 @@ export default function Login({ error, onDemoLogin }) {
   const [demoCode, setDemoCode] = useState("")
   const [demoBusy, setDemoBusy] = useState(false)
   const [demoError, setDemoError] = useState(null)
+  // Local single-user mode (no MONGODB_URI) has no Google sign-in: the server's one account is always available.
+  const [localUser, setLocalUser] = useState(null)
 
   useEffect(() => {
     api
       .getDemoStatus()
       .then((d) => setDemoEnabled(Boolean(d.enabled)))
+      .catch(() => {})
+    api
+      .getMe()
+      .then((d) => setLocalUser(d.legacyMode ? d.user : null))
       .catch(() => {})
   }, [])
 
@@ -82,7 +88,16 @@ export default function Login({ error, onDemoLogin }) {
               </p>
             )}
 
-            {apiDown ? (
+            {localUser ? (
+              <button
+                type="button"
+                className="gb-btn gb-btn--outline gb-btn--outline-light"
+                onClick={() => onDemoLogin?.(localUser)}
+              >
+                Continue as {localUser.name}
+                <Icon name="chevron-right" size={14} className="gb-btn__arrow" />
+              </button>
+            ) : apiDown ? (
               <div className="gb-btn gb-btn--outline gb-btn--outline-light gb-btn--disabled" aria-disabled="true">
                 <GoogleMark />
                 Continue with Google
