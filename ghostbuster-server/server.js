@@ -513,6 +513,7 @@ async function start() {
 
   app.post("/api/contacts", async (req, res) => {
     const { name, email, phone, company, role, notes, lastContacted, linkedin, website } = req.body || {}
+    const { tags, industry, relationshipType, interests, location, photoUrl } = req.body || {}
     if (!name || typeof name !== "string" || !name.trim()) {
       return res.status(400).json({ error: "Name is required" })
     }
@@ -527,6 +528,12 @@ async function start() {
         lastContacted,
         linkedin,
         website,
+        tags,
+        industry,
+        relationshipType,
+        interests,
+        location,
+        photoUrl,
       })
       res.status(201).json({ contact })
     } catch (e) {

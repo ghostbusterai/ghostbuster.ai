@@ -206,7 +206,7 @@ export default function AssistantPage({ setPage, openContact, openCompose, user,
         subtitle="Ask questions about your contacts, notes, reminders, outreach, and applications. Every answer links back to the records it came from."
         actions={
           <Button variant="secondary" icon="add" iconClassName="text-light-primary" onClick={newPrompt} disabled={loading}>
-            New prompt
+            New Prompt
           </Button>
         }
       />
@@ -331,7 +331,7 @@ export default function AssistantPage({ setPage, openContact, openCompose, user,
               <div className="flex items-center gap-2">
                 <Icon name="person_search" size={19} className="text-light-primary" />
                 <h2 id="relevant-people-heading" className="text-title-md font-title text-light-on-surface">
-                  Relevant people
+                  Relevant People
                 </h2>
               </div>
               <button type="button" onClick={() => setPage("contacts")} className="text-light-primary hover:underline">
@@ -385,7 +385,7 @@ export default function AssistantPage({ setPage, openContact, openCompose, user,
             <header className="flex items-center gap-2">
               <Icon name="mail" size={19} className="text-light-primary" />
               <h2 id="draft-heading" className="text-title-md font-title text-light-on-surface">
-                Draft a message
+                Draft A Message
               </h2>
             </header>
             <p className="text-body-sm font-body text-light-on-surface-variant text-pretty">
@@ -393,7 +393,7 @@ export default function AssistantPage({ setPage, openContact, openCompose, user,
             </p>
             <div>
               <Button variant="primary" icon="edit_note" onClick={() => openCompose(null)}>
-                Open composer
+                Open Composer
               </Button>
             </div>
           </section>
@@ -455,7 +455,7 @@ function AssistantReply({ message, contactsById, onSource, onSourceId, openCompo
         {firstContact && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button variant="soft" size="sm" icon="edit_note" onClick={() => openCompose({ contactId: firstContact.id })}>
-              {`Generate follow-up to ${firstName || "this contact"}`}
+              {`Generate Follow-up To ${firstName || "This Contact"}`}
             </Button>
           </div>
         )}

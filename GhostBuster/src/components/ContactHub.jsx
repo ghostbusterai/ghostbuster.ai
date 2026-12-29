@@ -499,7 +499,7 @@ export default function ContactHub({
       <PageHero
         eyebrow="Network"
         title="Contact Hub"
-        subtitle="Save people you've met — or discover new leads to reach out to. Draft outreach from compose, then track touchpoints on Tracker."
+        subtitle="Save people you've met — or discover new leads to reach out to. Draft outreach from compose, then track conversations on Tracker."
       >
         <p style={{ color: "var(--gb-text-muted)", fontSize: 15, fontFamily: font.body, marginTop: 10, marginBottom: 0 }}>
           {listLoading ? (

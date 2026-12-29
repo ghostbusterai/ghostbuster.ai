@@ -111,7 +111,7 @@ export default function AudioRecorder({ onTranscript, className = "" }) {
           )}
         >
           <Icon name={recording ? "stop_circle" : "mic"} size={18} className={recording ? "" : "text-light-primary"} />
-          <span className="text-label-md font-label">{recording ? "Stop recording" : "Record audio"}</span>
+          <span className="text-label-md font-label">{recording ? "Stop Recording" : "Record Audio"}</span>
         </button>
         {recording && (
           <span className="inline-flex items-center gap-1.5 text-label-md font-label text-light-error tabular-nums">

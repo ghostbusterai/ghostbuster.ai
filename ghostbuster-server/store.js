@@ -128,6 +128,7 @@ function read() {
       raw.profile && typeof raw.profile === "object"
         ? {
             name: typeof raw.profile.name === "string" ? raw.profile.name : "",
+            currentRole: typeof raw.profile.currentRole === "string" ? raw.profile.currentRole : "",
             careerGoals: typeof raw.profile.careerGoals === "string" ? raw.profile.careerGoals : "",
             lastResumeUpdate: raw.profile.lastResumeUpdate || "",
             hideGettingStarted: Boolean(raw.profile.hideGettingStarted),

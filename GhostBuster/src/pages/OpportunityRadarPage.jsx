@@ -5,12 +5,12 @@ import { Avatar, Icon, cx } from "./ui"
 // —— Shared radar helpers (also used by HomePage and AssistantPage) ——
 
 export const RADAR_TYPES = [
-  { key: "career", label: "Career opportunities", icon: "work_outline", meta: "Roles and teams via warm paths", approve: "Approve & request intro" },
-  { key: "mentor", label: "Potential mentors", icon: "school", meta: "Experienced people aligned with your goals", approve: "Approve & reach out" },
-  { key: "collaboration", label: "Collaborations", icon: "groups", meta: "People to build or study with", approve: "Approve & reach out" },
-  { key: "introduction", label: "Introductions", icon: "handshake", meta: "Contacts who should meet each other", approve: "Approve & draft intro" },
-  { key: "shared_interest", label: "Shared interests", icon: "interests", meta: "Common ground worth a note", approve: "Approve & say hello" },
-  { key: "reconnect", label: "Reconnect", icon: "history", meta: "Relationships worth a check-in now", approve: "Approve & draft check-in" },
+  { key: "career", label: "Career Opportunities", icon: "work_outline", meta: "Roles and teams via warm paths", approve: "Approve & Request Intro" },
+  { key: "mentor", label: "Potential Mentors", icon: "school", meta: "Experienced people aligned with your goals", approve: "Approve & Reach Out" },
+  { key: "collaboration", label: "Collaborations", icon: "groups", meta: "People to build or study with", approve: "Approve & Reach Out" },
+  { key: "introduction", label: "Introductions", icon: "handshake", meta: "Contacts who should meet each other", approve: "Approve & Draft Intro" },
+  { key: "shared_interest", label: "Shared Interests", icon: "interests", meta: "Common ground worth a note", approve: "Approve & Say Hello" },
+  { key: "reconnect", label: "Reconnect", icon: "history", meta: "Relationships worth a check-in now", approve: "Approve & Draft Check-in" },
 ]
 const TYPE_BY_KEY = Object.fromEntries(RADAR_TYPES.map((t) => [t.key, t]))
 
@@ -103,7 +103,7 @@ export function RadarHomeCard({ signals, busyId, onAct, setPage }) {
           </h2>
         </div>
         <button type="button" onClick={() => setPage?.("radar")} className="text-light-primary hover:underline">
-          <span className="text-label-md font-label">Explore all</span>
+          <span className="text-label-md font-label">Explore All</span>
         </button>
       </div>
       <div className="flex flex-col gap-3">
@@ -197,7 +197,7 @@ export function SuggestedIntroductionsCard({ setPage, openCompose, onDataChanged
         <header className="flex items-center gap-2">
           <Icon name="handshake" size={19} className="text-light-primary" />
           <h2 id="suggest-intros-heading" className="text-title-md font-title text-light-on-surface">
-            Suggested introductions
+            Suggested Introductions
           </h2>
         </header>
         <p className="text-body-sm font-body text-light-on-surface-variant text-pretty">
@@ -212,7 +212,7 @@ export function SuggestedIntroductionsCard({ setPage, openCompose, onDataChanged
           className="self-start inline-flex items-center gap-2 px-3.5 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
         >
           <Icon name={finding ? "progress_activity" : "auto_awesome"} size={18} className={cx(finding && "animate-spin")} />
-          <span className="text-label-md font-label">{finding ? "Finding introductions…" : "Find introductions"}</span>
+          <span className="text-label-md font-label">{finding ? "Finding Introductions…" : "Find Introductions"}</span>
         </button>
         {footer}
       </section>
@@ -224,7 +224,7 @@ export function SuggestedIntroductionsCard({ setPage, openCompose, onDataChanged
         <div className="flex items-center gap-2">
           <Icon name="handshake" size={19} className="text-light-primary" />
           <h2 id="suggest-intros-heading" className="text-title-md font-title text-light-on-surface">
-            Suggested introductions
+            Suggested Introductions
           </h2>
         </div>
         <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-lavender-border text-light-primary">
@@ -257,7 +257,7 @@ export function SuggestedIntroductionsCard({ setPage, openCompose, onDataChanged
                 onClick={() => act(s, "approve")}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change"
               >
-                <span className="text-label-md font-label">Approve &amp; draft intro</span>
+                <span className="text-label-md font-label">Approve &amp; Draft Intro</span>
               </button>
             </div>
           </div>
@@ -468,7 +468,7 @@ export default function OpportunityRadarPage({ openContact, openCompose, onDataC
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label transition-colors duration-state-change ease-state-change hover:bg-lavender-soft hover:border-lavender-border disabled:opacity-60"
           >
             <Icon name={refreshing ? "progress_activity" : "refresh"} size={18} className={cx("text-light-primary", refreshing && "animate-spin")} />
-            <span className="text-label-lg font-label">{refreshing ? "Refreshing…" : "Refresh signals"}</span>
+            <span className="text-label-lg font-label">{refreshing ? "Refreshing…" : "Refresh Signals"}</span>
           </button>
         </div>
       </section>
@@ -484,7 +484,7 @@ export default function OpportunityRadarPage({ openContact, openCompose, onDataC
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-light-outline-variant"
       >
         <nav className="flex flex-wrap items-center gap-2" aria-label="Signal categories">
-          {[{ key: "all", label: `All signals (${active.length})` }, ...RADAR_TYPES.map((t) => ({ key: t.key, label: `${t.label} (${counts[t.key] || 0})` }))].map(
+          {[{ key: "all", label: `All Signals (${active.length})` }, ...RADAR_TYPES.map((t) => ({ key: t.key, label: `${t.label} (${counts[t.key] || 0})` }))].map(
             (t) => (
               <button
                 key={t.key}
@@ -505,7 +505,7 @@ export default function OpportunityRadarPage({ openContact, openCompose, onDataC
         </nav>
         {goals.length > 0 && (
           <label className="flex items-center gap-2 shrink-0">
-            <span className="text-label-sm font-label text-light-on-surface-variant whitespace-nowrap">Networking goal</span>
+            <span className="text-label-sm font-label text-light-on-surface-variant whitespace-nowrap">Networking Goal</span>
             <select
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
@@ -527,7 +527,7 @@ export default function OpportunityRadarPage({ openContact, openCompose, onDataC
           <div className="flex items-center gap-2">
             <Icon name="radar" size={20} className="text-light-primary" />
             <h2 className="font-headline text-headline-sm text-light-on-surface">
-              {active.length ? "No signals in this view" : "No signals yet"}
+              {active.length ? "No Signals In This View" : "No Signals Yet"}
             </h2>
           </div>
           <p className="text-body-md font-body text-light-on-surface-variant text-pretty max-w-prose">
@@ -543,7 +543,7 @@ export default function OpportunityRadarPage({ openContact, openCompose, onDataC
               className="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
             >
               <Icon name={refreshing ? "progress_activity" : "refresh"} size={18} className={cx(refreshing && "animate-spin")} />
-              <span className="text-label-lg font-label">{refreshing ? "Refreshing…" : "Refresh signals"}</span>
+              <span className="text-label-lg font-label">{refreshing ? "Refreshing…" : "Refresh Signals"}</span>
             </button>
           )}
         </section>

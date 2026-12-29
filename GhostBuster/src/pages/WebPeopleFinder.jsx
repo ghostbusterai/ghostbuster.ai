@@ -8,9 +8,9 @@ import { api } from "../api"
 import { Icon, cx } from "./ui"
 
 const SOURCES = [
-  { id: "team_pages", label: "Company team pages" },
-  { id: "linkedin", label: "LinkedIn public", disabled: true, note: "LinkedIn doesn't allow automated search. Use the GhostBuster Chrome extension on a profile instead." },
-  { id: "speakers", label: "Conference speakers" },
+  { id: "team_pages", label: "Company Team Pages" },
+  { id: "linkedin", label: "LinkedIn Public", disabled: true, note: "LinkedIn doesn't allow automated search. Use the GhostBuster Chrome extension on a profile instead." },
+  { id: "speakers", label: "Conference Speakers" },
   { id: "github", label: "GitHub" },
 ]
 
@@ -103,7 +103,7 @@ export default function WebPeopleFinder({ onContactAdded }) {
           </span>
           <div className="flex flex-col">
             <h2 id="web-finder-heading" className="text-title-md font-title text-light-on-surface">
-              Find specific people on the web
+              Find Specific People On The Web
             </h2>
             <p className="text-body-sm font-body text-light-on-surface-variant">
               Search public company pages, speaker lists, and profiles to discover and add new contacts.
@@ -111,7 +111,7 @@ export default function WebPeopleFinder({ onContactAdded }) {
           </div>
         </div>
         <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest border border-lavender-border text-light-primary shrink-0">
-          <span className="text-label-sm font-label">Web search</span>
+          <span className="text-label-sm font-label">Web Search</span>
         </span>
       </div>
 
@@ -146,7 +146,7 @@ export default function WebPeopleFinder({ onContactAdded }) {
           className="lg:col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
         >
           <Icon name={loading ? "progress_activity" : "search"} size={17} className={loading ? "animate-spin" : ""} />
-          <span className="text-label-md font-label">{loading ? "Scanning…" : "Scan web"}</span>
+          <span className="text-label-md font-label">{loading ? "Scanning…" : "Scan Web"}</span>
         </button>
       </form>
 
@@ -197,7 +197,7 @@ export default function WebPeopleFinder({ onContactAdded }) {
               onClick={() => setResult(null)}
               className="text-label-sm font-label text-light-on-surface-variant hover:text-light-on-surface"
             >
-              Clear results
+              Clear Results
             </button>
           </div>
           {result.people.length > 0 && (
@@ -226,7 +226,7 @@ export default function WebPeopleFinder({ onContactAdded }) {
                         >
                           <Icon name={state === "added" ? "check" : "person_add"} size={15} />
                           <span className="text-label-sm font-label">
-                            {state === "added" ? "Added" : state === "saving" ? "Adding…" : "Add to network"}
+                            {state === "added" ? "Added" : state === "saving" ? "Adding…" : "Add To Network"}
                           </span>
                         </button>
                       </div>

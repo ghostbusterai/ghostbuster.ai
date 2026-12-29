@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react"
 import { api } from "../api"
+import { capitalizeName, nameInputValue } from "../nameCase"
 import { getReminderDueStatus, daysOverdue, daysUntilDue, sortRemindersForDisplay } from "../reminderUtils"
 import { cx, Icon, Avatar, EmptyNote, INPUT_CLASS, formatToday, greeting, healthOf, parseDay } from "./ui"
 import { RadarHomeCard, isActiveSignal, radarErrorMessage, useRadarSignals } from "./OpportunityRadarPage"
@@ -106,13 +107,14 @@ function QuickAddContact({ openContact, onAdded }) {
   const [error, setError] = useState(null)
   const [added, setAdded] = useState(null)
   const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }))
+    const value = k === "name" ? nameInputValue(e) : e.target.value
+    setForm((f) => ({ ...f, [k]: value }))
     setErrors((x) => ({ ...x, [k]: undefined }))
   }
 
   async function submit(e) {
     e.preventDefault()
-    const name = form.name.trim()
+    const name = capitalizeName(form.name.trim())
     const email = form.email.trim()
     const next = {}
     if (!name) next.name = "Enter a name."
@@ -153,7 +155,7 @@ function QuickAddContact({ openContact, onAdded }) {
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="quick-add-heading" className="font-headline text-headline-sm text-light-on-surface">
-          Quick add contact
+          Quick Add Contact
         </h2>
         <Icon name="person_add" size={20} className="text-light-primary" />
       </div>
@@ -162,7 +164,7 @@ function QuickAddContact({ openContact, onAdded }) {
       </p>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
         <label className="flex flex-col gap-1.5">
-          <span className="text-label-md font-label text-light-on-surface">Full name</span>
+          <span className="text-label-md font-label text-light-on-surface">Full Name</span>
           <input
             type="text"
             required
@@ -199,7 +201,7 @@ function QuickAddContact({ openContact, onAdded }) {
           </label>
         </div>
         <label className="flex flex-col gap-1.5">
-          <span className="text-label-md font-label text-light-on-surface">Relationship type</span>
+          <span className="text-label-md font-label text-light-on-surface">Relationship Type</span>
           <select value={form.relationshipType} onChange={set("relationshipType")} className={INPUT_CLASS}>
             <option value="">Select type</option>
             {RELATIONSHIP_TYPES.map((t) => (
@@ -210,7 +212,7 @@ function QuickAddContact({ openContact, onAdded }) {
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-label-md font-label text-light-on-surface">Conversation memory</span>
+          <span className="text-label-md font-label text-light-on-surface">Conversation Memory</span>
           <textarea
             rows={2}
             value={form.notes}
@@ -230,7 +232,7 @@ function QuickAddContact({ openContact, onAdded }) {
               <span className="text-label-sm font-label text-success truncate">Added {added.name} to your network</span>
               {added.id != null && (
                 <button type="button" onClick={() => openContact?.(added.id)} className="text-light-primary hover:underline shrink-0">
-                  <span className="text-label-sm font-label">Open profile</span>
+                  <span className="text-label-sm font-label">Open Profile</span>
                 </button>
               )}
             </span>
@@ -241,7 +243,7 @@ function QuickAddContact({ openContact, onAdded }) {
             className="ml-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label transition-colors duration-state-change ease-state-change hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {saving && <Icon name="progress_activity" size={18} className="animate-spin" />}
-            <span className="text-label-lg font-label">{saving ? "Saving..." : "Save contact"}</span>
+            <span className="text-label-lg font-label">{saving ? "Saving..." : "Save Contact"}</span>
           </button>
         </div>
       </form>
@@ -260,13 +262,13 @@ function RadarEmptyCard({ setPage, refreshing, onRefresh, error }) {
           </h2>
         </div>
         <button type="button" onClick={() => setPage?.("radar")} className="text-light-primary hover:underline">
-          <span className="text-label-md font-label">Explore all</span>
+          <span className="text-label-md font-label">Explore All</span>
         </button>
       </div>
       <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 shadow-sm flex flex-col items-start gap-3">
-        <h3 className="text-title-sm font-title text-light-on-surface">No signals yet</h3>
+        <h3 className="text-title-sm font-title text-light-on-surface">No Signals Yet</h3>
         <p className="text-body-sm font-body text-light-on-surface-variant text-pretty">
-          GhostBuster scans your touchpoints for warm intros, good timing and people worth reconnecting with. Refresh to look for new signals.
+          GhostBuster scans your conversations for warm intros, good timing and people worth reconnecting with. Refresh to look for new signals.
         </p>
         {error && (
           <p role="alert" className="text-body-sm font-body text-light-error">
@@ -280,7 +282,7 @@ function RadarEmptyCard({ setPage, refreshing, onRefresh, error }) {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
         >
           <Icon name={refreshing ? "progress_activity" : "refresh"} size={16} className={refreshing ? "animate-spin" : ""} />
-          <span className="text-label-md font-label">{refreshing ? "Refreshing..." : "Refresh signals"}</span>
+          <span className="text-label-md font-label">{refreshing ? "Refreshing..." : "Refresh Signals"}</span>
         </button>
       </div>
     </section>
@@ -400,21 +402,11 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
     const total = contacts.length || 1
     const pct = (n) => Math.round((100 * n) / total)
     const score = Math.round(100 * (h.healthy / total) + 50 * (h.check / total))
-    const label = score >= 70 ? "Strong" : score >= 40 ? "Steady" : "Needs attention"
+    const label = score >= 70 ? "Strong" : score >= 40 ? "Steady" : "Needs Attention"
     const tone =
       score >= 70 ? "bg-success-container text-success" : score >= 40 ? "bg-warning-container text-warning" : "bg-light-error-container text-light-error"
     return { ...h, pct, score, label, tone }
   }, [contacts])
-
-  const cooling = useMemo(
-    () =>
-      contacts
-        .map((c) => ({ c, h: healthOf(c) }))
-        .filter((x) => x.h.key === "cooling")
-        .sort((a, b) => (b.h.days ?? Infinity) - (a.h.days ?? Infinity))
-        .slice(0, 4),
-    [contacts]
-  )
 
   const byId = useMemo(() => new Map(contacts.map((c) => [Number(c.id), c])), [contacts])
 
@@ -433,7 +425,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
         tone: "lavender",
         contact: c,
         name: c?.name || l.contactName || "a contact",
-        verb: channel ? `Logged ${channel.toLowerCase()} with` : "Logged a touchpoint with",
+        verb: channel ? `Logged ${channel.toLowerCase()} with` : "Logged a conversation with",
         detail: snippet(l.note),
       })
     }
@@ -522,7 +514,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label transition-colors duration-state-change ease-state-change hover:bg-lavender-soft hover:border-lavender-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
           >
             <Icon name="edit_note" size={18} className="text-light-primary" />
-            <span className="text-label-lg font-label">Log touchpoint</span>
+            <span className="text-label-lg font-label">Log Conversation</span>
           </button>
         </div>
       </section>
@@ -535,7 +527,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
         ) : (
           <>
             <KpiCard
-              label="Total contacts"
+              label="Total Contacts"
               icon="group"
               value={contacts.length}
               meta={contacts.length ? `${health.pct(health.healthy)}% healthy` : null}
@@ -547,27 +539,27 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
               }
             />
             <KpiCard
-              label="Contacted this month"
+              label="Contacted This Month"
               icon="person_check"
               value={contactedThisMonth}
               meta={now.toLocaleDateString(undefined, { month: "short" })}
-              foot="Contacts with a touchpoint this month"
+              foot="Contacts with a conversation this month"
             />
             <KpiCard
-              label="Recent interactions"
+              label="Recent Interactions"
               icon="forum"
               value={recentLogs.length}
               meta="Last 7 days"
               foot={channelBreakdown || "No outreach logged this week"}
             />
             <KpiCard
-              label="Recommended actions"
+              label="Recommended Actions"
               icon="auto_awesome"
               value={recommended}
               meta={
                 radarSignals.length > 0 ? (
                   <button type="button" onClick={() => setPage?.("radar")} className="text-light-primary hover:underline">
-                    {radarSignals.length} ready to approve
+                    {radarSignals.length} Ready To Approve
                   </button>
                 ) : null
               }
@@ -598,10 +590,10 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                   </span>
                   <div className="flex flex-col">
                     <h2 id="health-heading" className="font-headline text-headline-sm text-light-on-surface">
-                      Relationship health
+                      Relationship Health
                     </h2>
                     <span className="text-body-sm font-body text-light-on-surface-variant">
-                      Touchpoint cadence across {plural(contacts.length, "contact")}
+                      Conversation cadence across {plural(contacts.length, "contact")}
                     </span>
                   </div>
                 </div>
@@ -631,7 +623,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                     {[
                       ["Healthy", "bg-success", health.healthy, "Contacted in the last 21 days"],
-                      ["Needs check-in", "bg-warning", health.check, "22 to 45 days since last touch"],
+                      ["Needs Check-in", "bg-warning", health.check, "22 to 45 days since last touch"],
                       ["Cooling", "bg-light-error", health.cooling, "Over 45 days or never contacted"],
                     ].map(([label, dot, n, note]) => (
                       <div
@@ -660,7 +652,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <h2 id="followups-heading" className="font-headline text-headline-sm text-light-on-surface">
-                  Follow-ups due
+                  Follow-ups Due
                 </h2>
                 <span
                   role="status"
@@ -672,7 +664,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
               <div className="flex items-center gap-1.5" role="group" aria-label="Filter follow-ups">
                 {[
                   ["all", "All"],
-                  ["today", "Due today"],
+                  ["today", "Due Today"],
                   ["overdue", "Overdue"],
                 ].map(([k, label]) => (
                   <button
@@ -707,7 +699,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                         <span className="text-label-md font-label">Contact</span>
                       </th>
                       <th scope="col" className="w-[30%] py-3 px-4 text-light-on-surface-variant">
-                        <span className="text-label-md font-label">Conversation context</span>
+                        <span className="text-label-md font-label">Conversation Context</span>
                       </th>
                       <th scope="col" aria-sort="ascending" className="py-3 px-4 text-light-primary">
                         <span className="text-label-md font-label">Due</span>
@@ -763,7 +755,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                               )}
                             >
                               <span className="text-label-sm font-label">
-                                {overdue ? `${daysOverdue(r)}d overdue` : dueToday ? "Due today" : `In ${plural(daysLeft, "day")}`}
+                                {overdue ? `${daysOverdue(r)}d Overdue` : dueToday ? "Due Today" : `In ${plural(daysLeft, "Day")}`}
                               </span>
                             </span>
                           </td>
@@ -773,7 +765,7 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
                               onClick={() => draft(c?.id)}
                               className="inline-flex items-center px-3 py-1.5 rounded text-light-primary hover:bg-lavender-soft transition-colors duration-state-change"
                             >
-                              <span className="text-label-md font-label">Draft check-in</span>
+                              <span className="text-label-md font-label">Draft Check-in</span>
                             </button>
                           </td>
                         </tr>
@@ -788,20 +780,20 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
           <section aria-labelledby="activity-heading" className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <h2 id="activity-heading" className="font-headline text-headline-sm text-light-on-surface">
-                Recent activity
+                Recent Activity
               </h2>
               <button
                 type="button"
                 onClick={() => setPage?.("conversations")}
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-light-primary font-label transition-colors duration-state-change ease-state-change hover:bg-lavender-soft"
               >
-                <span className="text-label-lg font-label">View all</span>
+                <span className="text-label-lg font-label">View All</span>
               </button>
             </div>
             {loading ? (
               <Skeleton className="h-[200px]" />
             ) : activity.length === 0 ? (
-              <EmptyNote icon="history">No activity yet. Log a touchpoint or add a contact and it will show up here.</EmptyNote>
+              <EmptyNote icon="history">No activity yet. Log a conversation or add a contact and it will show up here.</EmptyNote>
             ) : (
               <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm divide-y divide-light-outline-variant">
                 {activity.map((a) => (
@@ -849,64 +841,6 @@ export default function HomePage({ setPage, openContact, openCompose, user, onDa
               onDataChanged?.()
             }}
           />
-
-          {!loading && cooling.length > 0 && (
-            <section
-              aria-labelledby="attention-heading"
-              className="rounded-lg bg-lavender-soft/60 border border-lavender-border p-5 flex flex-col gap-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Icon name="auto_awesome" size={20} className="text-light-primary" />
-                  <h2 id="attention-heading" className="font-headline text-headline-sm text-light-on-surface">
-                    Needs attention
-                  </h2>
-                </div>
-                <button type="button" onClick={() => setPage?.("contacts")} className="text-light-primary hover:underline">
-                  <span className="text-label-md font-label">View contacts</span>
-                </button>
-              </div>
-              <div className="flex flex-col gap-3">
-                {cooling.map(({ c, h }) => (
-                  <article
-                    key={c.id}
-                    className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 shadow-sm flex flex-col gap-3"
-                  >
-                    <header className="flex items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openContact?.(c.id)}
-                        className="text-left text-title-sm font-title text-light-on-surface hover:text-light-primary"
-                      >
-                        {c.name}
-                      </button>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-light-error-container text-light-error shrink-0">
-                        <span className="text-label-sm font-label">{h.days == null ? "No touchpoint" : `${h.days}d silent`}</span>
-                      </span>
-                    </header>
-                    <p className="text-body-sm font-body text-light-on-surface-variant text-pretty">
-                      <span className="font-medium text-light-primary">Why:</span>{" "}
-                      {h.days == null
-                        ? "You saved this contact but haven't logged a touchpoint yet."
-                        : `Last touch was ${h.days} days ago. A quick check-in keeps the relationship warm.`}
-                    </p>
-                    <footer className="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
-                      <span className="text-label-sm font-label text-light-on-surface-variant truncate">
-                        {[c.role, c.company].filter(Boolean).join(", ")}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => draft(c.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0"
-                      >
-                        <span className="text-label-sm font-label">Draft check-in</span>
-                      </button>
-                    </footer>
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       </div>
     </>

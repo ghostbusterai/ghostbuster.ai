@@ -55,7 +55,7 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
   async function load() {
     const [l, c] = await Promise.allSettled([api.getOutreachLogs(), api.getContacts()])
     if (l.status === "fulfilled") setLogs(l.value?.logs || [])
-    else setError("Could not load your touchpoints. Try refreshing.")
+    else setError("Could not load your conversations. Try refreshing.")
     if (c.status === "fulfilled") setContacts(c.value?.contacts || [])
     setLoading(false)
   }
@@ -117,29 +117,29 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
       await load()
       onDataChanged?.()
     } catch (err) {
-      setError(err.message || "Could not log that touchpoint.")
+      setError(err.message || "Could not log that conversation.")
     } finally {
       setSaving(false)
     }
   }
 
   async function remove(log) {
-    if (!window.confirm("Delete this touchpoint from your history?")) return
+    if (!window.confirm("Delete this conversation from your history?")) return
     setBusyId(log.id)
     try {
       await api.deleteOutreachLog(log.id)
       setLogs((list) => list.filter((l) => l.id !== log.id))
       onDataChanged?.()
     } catch (err) {
-      setError(err.message || "Could not delete that touchpoint.")
+      setError(err.message || "Could not delete that conversation.")
     } finally {
       setBusyId(null)
     }
   }
 
   const kicker = loading
-    ? "Loading touchpoints"
-    : `${logs.length} ${logs.length === 1 ? "touchpoint" : "touchpoints"} • ${peopleCount} ${
+    ? "Loading conversations"
+    : `${logs.length} ${logs.length === 1 ? "conversation" : "conversations"} • ${peopleCount} ${
         peopleCount === 1 ? "person" : "people"
       } • ${last30} in the last 30 days`
 
@@ -148,11 +148,11 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
       <PageHeader
         kicker={kicker}
         kickerIcon="forum"
-        title="Touchpoints"
+        title="Conversations"
         subtitle="Every coffee chat, call, and message you have logged, in one place."
         actions={
           <Button icon="add_comment" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
-            Log touchpoint
+            Log Conversation
           </Button>
         }
       />
@@ -219,7 +219,7 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
               Cancel
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save touchpoint"}
+              {saving ? "Saving..." : "Save Conversation"}
             </Button>
           </div>
         </form>
@@ -231,7 +231,7 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-light-outline-variant">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by type">
             {["All", ...presentChannels].map((c) => (
-              <Chip key={c} active={channel === c} onClick={() => setChannel(c)}>
+              <Chip key={c} className="capitalize" active={channel === c} onClick={() => setChannel(c)}>
                 {c}
               </Chip>
             ))}
@@ -268,17 +268,17 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
         </div>
       ) : logs.length === 0 ? (
         <EmptyNote icon="forum">
-          No touchpoints yet. Log a coffee chat, call, or message to start building your history.
+          No conversations yet. Log a coffee chat, call, or message to start building your history.
         </EmptyNote>
       ) : groups.length === 0 ? (
-        <EmptyNote icon="search_off">No touchpoints match this filter.</EmptyNote>
+        <EmptyNote icon="search_off">No conversations match this filter.</EmptyNote>
       ) : (
         groups.map((g) => (
           <section key={g.label} className="flex flex-col gap-3" aria-label={g.label}>
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-headline text-headline-sm text-light-on-surface">{g.label}</h2>
               <span className="text-label-sm font-label text-light-on-surface-variant">
-                {g.items.length} {g.items.length === 1 ? "touchpoint" : "touchpoints"}
+                {g.items.length} {g.items.length === 1 ? "conversation" : "conversations"}
               </span>
             </div>
             <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm divide-y divide-light-outline-variant">
@@ -318,8 +318,8 @@ export default function ConversationsPage({ openContact, onDataChanged }) {
                         </span>
                         <button
                           type="button"
-                          aria-label="Delete touchpoint"
-                          title="Delete touchpoint"
+                          aria-label="Delete conversation"
+                          title="Delete conversation"
                           disabled={busyId === l.id}
                           onClick={() => remove(l)}
                           className="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error transition-colors duration-state-change disabled:opacity-50"

@@ -35,8 +35,8 @@ const ARCHIVE_PREVIEW_LIMIT = 3
 
 const SUGGESTION_TYPES = {
   reword: { label: "Reword", color: "#5be4d8", bg: "rgba(91,228,216,0.12)" },
-  replace: { label: "Replace activity", color: "var(--gb-warning)", bg: "var(--gb-warning-soft)" },
-  add_metrics: { label: "Add data", color: "var(--gb-accent)", bg: "var(--gb-accent-soft)" },
+  replace: { label: "Replace Activity", color: "var(--gb-warning)", bg: "var(--gb-warning-soft)" },
+  add_metrics: { label: "Add Data", color: "var(--gb-accent)", bg: "var(--gb-accent-soft)" },
   add: { label: "Add", color: "#b482ff", bg: "rgba(180,130,255,0.12)" },
   remove: { label: "Remove", color: "var(--gb-danger)", bg: "var(--gb-danger-soft)" },
   highlight: { label: "Highlight", color: "var(--gb-text)", bg: "var(--gb-border-strong)" },
@@ -745,7 +745,7 @@ export default function Updates({ setPage, setComposePrefill }) {
         padding="24px"
       >
         <CardTitle helper="When did you last refresh your résumé? We'll optionally suggest contacts you haven't messaged since then — with draft messages and reminders in Notifications when you want them.">
-          Résumé last updated
+          Résumé Last Updated
         </CardTitle>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           <input
@@ -755,7 +755,7 @@ export default function Updates({ setPage, setComposePrefill }) {
             style={{ ...inputStyle(), width: "auto" }}
           />
           <button type="button" onClick={saveResumeDate} disabled={savingResumeDate} {...primaryBtn()}>
-            {savingResumeDate ? "Saving…" : "Save date"}
+            {savingResumeDate ? "Saving…" : "Save Date"}
           </button>
         </div>
 
@@ -803,7 +803,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                     onClick={() => openResumeCompose(c)}
                     {...accentSoftBtn({ style: { whiteSpace: "nowrap" } })}
                   >
-                    Draft message →
+                    Draft Message →
                   </button>
                 </div>
               ))}
@@ -820,7 +820,7 @@ export default function Updates({ setPage, setComposePrefill }) {
 
       <ContentCard padding="24px">
         <CardTitle helper="Upload a résumé for each role you're targeting — for example, a PM version and a SWE version. Create a role bucket below, then drag in a PDF, DOCX, or text file. Contacts are auto-matched from their job role. Replacing or removing a résumé saves the previous version to your archive below.">
-          Upload your résumé by role
+          Upload Your Résumé By Role
         </CardTitle>
 
         <div style={{ marginBottom: 20 }}>
@@ -847,7 +847,7 @@ export default function Updates({ setPage, setComposePrefill }) {
               disabled={creatingBucket || !newBucketName.trim()}
               {...primaryBtn()}
             >
-              {creatingBucket ? "Adding…" : "Add bucket"}
+              {creatingBucket ? "Adding…" : "Add Bucket"}
             </button>
           </div>
           <div style={{ marginTop: 12 }}>
@@ -922,7 +922,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                       </div>
                     </div>
                     <button type="button" onClick={() => removeBucket(bucket.id)} {...dangerBtn()}>
-                      Delete bucket
+                      Delete Bucket
                     </button>
                   </div>
 
@@ -976,7 +976,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                             />
                           </label>
                           <button type="button" onClick={() => removeBucketResume(bucket.id)} {...dangerBtn()}>
-                            Remove file
+                            Remove File
                           </button>
                         </div>
                       </div>
@@ -1000,7 +1000,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                           }
                           {...linkBtn({ style: { marginTop: 8 } })}
                         >
-                          {expanded ? "Show less" : "Show full text"}
+                          {expanded ? "Show Less" : "Show Full Text"}
                         </button>
                       )}
                     </div>
@@ -1042,7 +1042,7 @@ export default function Updates({ setPage, setComposePrefill }) {
 
       <ContentCard padding="24px" style={{ border: "1px solid rgba(180,130,255,0.22)" }}>
         <CardTitle helper="Past résumés are saved automatically when you upload a new file or remove the current one. Browse by date to see how your résumé evolved over time.">
-          Résumé archive
+          Résumé Archive
         </CardTitle>
 
         {resumeArchiveItems.length === 0 ? (
@@ -1130,7 +1130,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                       },
                     })}
                   >
-                    {expanded ? "Hide text" : "Preview text"}
+                    {expanded ? "Hide Text" : "Preview Text"}
                   </button>
                   {expanded && (
                     <pre
@@ -1164,8 +1164,8 @@ export default function Updates({ setPage, setComposePrefill }) {
                 {...secondaryBtn({ style: { alignSelf: "flex-start" } })}
               >
                 {showAllArchiveItems
-                  ? "Show less"
-                  : `Show ${hiddenArchiveCount} more archived résumé${hiddenArchiveCount !== 1 ? "s" : ""}`}
+                  ? "Show Less"
+                  : `Show ${hiddenArchiveCount} More Archived Résumé${hiddenArchiveCount !== 1 ? "s" : ""}`}
               </button>
             )}
           </div>
@@ -1185,7 +1185,7 @@ export default function Updates({ setPage, setComposePrefill }) {
         >
           <div style={{ flex: "1 1 280px", minWidth: 0 }}>
             <CardTitle helper="AI feedback tailored to your career goals — rewording, stronger activities, metrics, and more.">
-              Suggested improvements
+              Suggested Improvements
             </CardTitle>
           </div>
           <button
@@ -1194,7 +1194,7 @@ export default function Updates({ setPage, setComposePrefill }) {
             disabled={suggestionsLoading || !activeSuggestionsBucket?.text?.trim() || !careerGoals}
             {...primaryBtn({ style: { flexShrink: 0 } })}
           >
-            {suggestionsLoading ? "Analyzing…" : suggestions.length ? "Refresh" : "Get suggestions"}
+            {suggestionsLoading ? "Analyzing…" : suggestions.length ? "Refresh" : "Get Suggestions"}
           </button>
         </div>
 
@@ -1358,7 +1358,7 @@ export default function Updates({ setPage, setComposePrefill }) {
 
       <ContentCard padding="24px" marginBottom={36}>
         <CardTitle helper="Describe a résumé or career change in plain language. You don't have to message anyone right away — saving an update is the first step toward optional outreach later.">
-          Career update
+          Career Update
         </CardTitle>
 
         <div
@@ -1376,17 +1376,17 @@ export default function Updates({ setPage, setComposePrefill }) {
           {[
             {
               step: "1",
-              title: "Save the update",
+              title: "Save The Update",
               detail: "Stored in History — no contacts named upfront.",
             },
             {
               step: "2",
-              title: "Get matched contacts",
+              title: "Get Matched Contacts",
               detail: "We infer who cares based on their role and notes.",
             },
             {
               step: "3",
-              title: "Follow up optionally",
+              title: "Follow Up Optionally",
               detail: "Open AI drafts in Compose or set a Reminders follow-up.",
             },
           ].map((item) => (
@@ -1469,7 +1469,7 @@ export default function Updates({ setPage, setComposePrefill }) {
             disabled={saving || !title.trim() || !details.trim()}
             {...primaryBtn({ style: { alignSelf: "flex-start" } })}
           >
-            {saving ? "Saving…" : "Save update & see matches"}
+            {saving ? "Saving…" : "Save Update & See Matches"}
           </button>
           <p style={{ margin: 0, fontSize: 12, color: "var(--gb-text-faint)", lineHeight: 1.5, maxWidth: 560, fontFamily: font.body }}>
             After saving, we suggest who to message and roles to apply for based on this update. Set reminders on the
@@ -1537,7 +1537,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                   onClick={() => showOutreachForUpdate(u)}
                   {...accentSoftBtn({ style: { whiteSpace: "nowrap" } })}
                 >
-                  Matches & jobs →
+                  Matches & Jobs →
                 </button>
                 <button type="button" onClick={() => remove(u.id)} {...dangerBtn()}>
                   Delete
@@ -1746,7 +1746,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                       disabled={!outreach.message || outreach.loading}
                       {...accentSoftBtn()}
                     >
-                      {copiedContactId === row.contactId ? "Copied!" : "Copy message"}
+                      {copiedContactId === row.contactId ? "Copied!" : "Copy Message"}
                     </button>
                     <button
                       type="button"
@@ -1754,7 +1754,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                       disabled={outreach.loading}
                       {...secondaryBtn()}
                     >
-                      Customize in Compose →
+                      Customize In Compose →
                     </button>
                   </div>
                 </div>
@@ -1847,7 +1847,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                               disabled={addingJobKey === key}
                               {...primaryBtn()}
                             >
-                              {addingJobKey === key ? "Saving…" : "Save to pipeline"}
+                              {addingJobKey === key ? "Saving…" : "Save To Pipeline"}
                             </button>
                             {s.url ? (
                               <a
@@ -1881,14 +1881,14 @@ export default function Updates({ setPage, setComposePrefill }) {
                   disabled={jobSuggestLoading}
                   {...secondaryBtn({ style: { marginTop: 14 } })}
                 >
-                  Refresh job ideas
+                  Refresh Job Ideas
                 </button>
                 <button
                   type="button"
                   onClick={() => setPage("applications")}
                   {...linkBtn({ style: { marginTop: 10, marginLeft: 8, fontSize: 12 } })}
                 >
-                  Open Job applications →
+                  Open Job Applications →
                 </button>
               </div>
             </div>
@@ -1909,7 +1909,7 @@ export default function Updates({ setPage, setComposePrefill }) {
                 }}
                 {...(relevanceModal.notice === "no_contacts" ? primaryBtn() : secondaryBtn())}
               >
-                {relevanceModal.notice === "no_contacts" ? "Add contacts →" : "Got it"}
+                {relevanceModal.notice === "no_contacts" ? "Add Contacts →" : "Got It"}
               </button>
             </div>
           </div>

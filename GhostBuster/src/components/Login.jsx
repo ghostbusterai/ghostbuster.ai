@@ -76,7 +76,7 @@ export default function Login({ error, onDemoLogin }) {
 
             <p className="gb-mission-eyebrow">Networking assistant · Beta</p>
             <h1 className="gb-mission-title gb-reveal-line">
-              <span>Turn intros into offers</span>
+              <span>Turn Intros Into Offers</span>
             </h1>
             <p className="gb-mission-lede">
               Save contacts, draft outreach, and keep follow-ups on track — private to your account.
@@ -94,7 +94,7 @@ export default function Login({ error, onDemoLogin }) {
                 className="gb-btn gb-btn--outline gb-btn--outline-light"
                 onClick={() => onDemoLogin?.(localUser)}
               >
-                Continue as {localUser.name}
+                Continue As {localUser.name}
                 <Icon name="chevron-right" size={14} className="gb-btn__arrow" />
               </button>
             ) : apiDown ? (
@@ -105,7 +105,7 @@ export default function Login({ error, onDemoLogin }) {
             ) : (
               <a href={loginHref} className="gb-btn gb-btn--outline gb-btn--outline-light">
                 <GoogleMark />
-                Continue with Google
+                Continue With Google
                 <Icon name="chevron-right" size={14} className="gb-btn__arrow" />
               </a>
             )}
@@ -124,7 +124,7 @@ export default function Login({ error, onDemoLogin }) {
                       style={{ flex: 1, minWidth: 0 }}
                     />
                     <button type="submit" disabled={demoBusy} className="gb-btn gb-btn--primary" style={{ flexShrink: 0 }}>
-                      {demoBusy ? "Starting…" : "Try demo"}
+                      {demoBusy ? "Starting…" : "Try Demo"}
                     </button>
                   </form>
                 ) : (
@@ -136,7 +136,7 @@ export default function Login({ error, onDemoLogin }) {
                       setDemoOpen(true)
                     }}
                   >
-                    Have a demo code? Try GhostBuster without Google
+                    Have A Demo Code? Try GhostBuster Without Google
                   </button>
                 )}
                 {demoError && <p className="gb-login-alert" style={{ marginTop: 8 }}>{demoError}</p>}

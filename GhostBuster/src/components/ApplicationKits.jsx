@@ -61,7 +61,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
   return (
     <ContentCard padding="18px 18px 16px" marginBottom={24}>
       <CardTitle helper='One cover letter + written answers per role type (e.g. "Software engineering intern"). Use {{company}} and {{role}} in the letter — they swap in for each application.'>
-        Reusable role kits
+        Reusable Role Kits
       </CardTitle>
       <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--gb-text-muted)", lineHeight: 1.5, fontFamily: font.body }}>
         Link applications to a kit to reuse the same materials across companies. Per-application edits override the kit
@@ -69,7 +69,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
       </p>
       <div className="gb-application-kits__toolbar" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <button type="button" onClick={addKit} {...primaryBtn({ sm: true })}>
-          + Add role kit
+          + Add Role Kit
         </button>
         {local.length > 0 && (
           <button
@@ -78,7 +78,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
             onClick={() => persist(local)}
             {...secondaryBtn({ sm: true, style: { opacity: saving ? 0.65 : 1 } })}
           >
-            {saving ? "Saving…" : "Save kits"}
+            {saving ? "Saving…" : "Save Kits"}
           </button>
         )}
       </div>
@@ -97,7 +97,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
                   className="gb-application-kits__head"
                   onClick={() => setOpenId(open ? null : kit.id)}
                 >
-                  <span className="gb-application-kits__name">{kit.name || "Untitled kit"}</span>
+                  <span className="gb-application-kits__name">{kit.name || "Untitled Kit"}</span>
                   <span className="gb-application-kits__meta">
                     {(kit.answers || []).length} answer{(kit.answers || []).length === 1 ? "" : "s"}
                     {kit.coverLetter ? " · cover letter" : ""}
@@ -106,7 +106,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
                 {open && (
                   <div className="gb-application-kits__body">
                     <label className="gb-application-kits__label">
-                      Kit name
+                      Kit Name
                       <input
                         value={kit.name}
                         onChange={(e) => updateKit(kit.id, { name: e.target.value })}
@@ -115,7 +115,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
                       />
                     </label>
                     <label className="gb-application-kits__label">
-                      Role keywords (comma-separated, for auto-suggest)
+                      Role Keywords (comma-separated, for auto-suggest)
                       <input
                         value={kit.roleKeywords || ""}
                         onChange={(e) => updateKit(kit.id, { roleKeywords: e.target.value })}
@@ -124,7 +124,7 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
                       />
                     </label>
                     <label className="gb-application-kits__label">
-                      Cover letter template
+                      Cover Letter Template
                       <textarea
                         value={kit.coverLetter || ""}
                         onChange={(e) => updateKit(kit.id, { coverLetter: e.target.value })}
@@ -174,15 +174,15 @@ export default function ApplicationKits({ kits, onKitsChange, onNotice }) {
                         }
                         {...secondaryBtn({ sm: true })}
                       >
-                        + Add answer
+                        + Add Answer
                       </button>
                     </div>
                     <div className="gb-application-kits__footer">
                       <button type="button" disabled={saving} onClick={() => persist(local)} {...primaryBtn({ sm: true })}>
-                        Save kit
+                        Save Kit
                       </button>
                       <button type="button" onClick={() => removeKit(kit.id)} {...secondaryBtn({ sm: true })}>
-                        Delete kit
+                        Delete Kit
                       </button>
                     </div>
                   </div>

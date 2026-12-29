@@ -3,9 +3,11 @@ import { TouchpointTracker } from "./ContactTracker"
 import AudioRecorder from "./AudioRecorder"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { api } from "../api"
+import { capitalizeName, nameInputValue } from "../nameCase"
 import { cx, CountBadge, Icon, Button, Avatar, Badge, Field, INPUT_CLASS, EmptyNote, LavenderPanel, parseDay, daysSince, formatDate, healthOf } from "./ui"
 import ContactAvatar from "./ContactAvatar"
-import { INDUSTRIES, RELATIONSHIP_TYPES } from "./AddContactPage"
+import TagPicker from "./TagPicker"
+import { INDUSTRIES, RELATIONSHIP_TYPES, TAGS_HINT } from "./AddContactPage"
 
 const splitList = (s) => {
   const seen = new Set()
@@ -50,13 +52,13 @@ function defaultDue() {
 
 function dueInfo(r) {
   if (r.done) return { tone: "success", label: "Completed" }
-  if (!r.dueDate) return { tone: "lavender", label: "No due date" }
+  if (!r.dueDate) return { tone: "lavender", label: "No Due Date" }
   const today = isoDay()
   if (r.dueDate < today) {
     const n = Math.max(1, daysSince(r.dueDate) || 1)
-    return { tone: "error", label: `${n}d overdue` }
+    return { tone: "error", label: `${n}d Overdue` }
   }
-  if (r.dueDate === today) return { tone: "warning", label: "Due today" }
+  if (r.dueDate === today) return { tone: "warning", label: "Due Today" }
   return { tone: "lavender", label: `Due ${formatDate(r.dueDate)}` }
 }
 
@@ -77,7 +79,7 @@ function TaskItem({ r, busy, onToggle, onDate, onDelete }) {
         <span className={cx("text-body-sm font-body break-words", r.done ? "text-light-on-surface-variant line-through" : "text-light-on-surface")}>{text}</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={due.tone}>{due.label}</Badge>
-          {r.priority && <Badge tone="neutral">{String(r.priority).charAt(0).toUpperCase() + String(r.priority).slice(1)} priority</Badge>}
+          {r.priority && <Badge tone="neutral">{String(r.priority).charAt(0).toUpperCase() + String(r.priority).slice(1)} Priority</Badge>}
         </div>
         {!r.done && (
           <div className="max-w-[220px]">
@@ -99,11 +101,11 @@ function TaskItem({ r, busy, onToggle, onDate, onDelete }) {
 }
 
 const EDIT_FIELDS = [
-  ["name", "Full name", "text"],
+  ["name", "Full Name", "text"],
   ["email", "Email", "email"],
   ["phone", "Phone", "tel"],
   ["company", "Company", "text"],
-  ["role", "Job title", "text"],
+  ["role", "Job Title", "text"],
   ["linkedin", "LinkedIn URL", "url"],
 ]
 
@@ -270,7 +272,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
     try {
       await api.updateContact(contact.id, {
         ...form,
-        name: form.name.trim(),
+        name: capitalizeName(form.name.trim()),
         location: (form.location || "").trim(),
         interests: splitList(form.interests),
         tags: splitList(form.tags),
@@ -366,7 +368,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
       await load()
       onDataChanged?.()
     } catch (err) {
-      setError(err.message || "Could not save this touchpoint.")
+      setError(err.message || "Could not save this conversation.")
     } finally {
       setSavingNote(false)
     }
@@ -379,7 +381,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
       await load()
       onDataChanged?.()
     } catch (err) {
-      setError(err.message || "Could not delete this touchpoint.")
+      setError(err.message || "Could not delete this conversation.")
     }
   }
 
@@ -469,7 +471,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               <span className="inline-flex items-center gap-1.5 text-light-on-surface-variant">
                 <Icon name="schedule" size={16} />
                 <span className="font-mono text-mono-sm tabular-nums">
-                  Last touchpoint: {contact.lastContacted ? formatDate(contact.lastContacted) : "none yet"}
+                  Last conversation: {contact.lastContacted ? formatDate(contact.lastContacted) : "none yet"}
                 </span>
               </span>
             </div>
@@ -480,7 +482,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
             Send Message
           </Button>
           <Button size="sm" variant="soft" icon="edit" onClick={editing ? () => setEditing(false) : startEdit}>
-            {editing ? "Cancel edit" : "Edit"}
+            {editing ? "Cancel Edit" : "Edit"}
           </Button>
           <Button size="sm" variant="secondary" icon="add_alert" iconClassName="text-light-primary" onClick={openFollowUp}>
             Create Follow-up
@@ -517,7 +519,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               Cancel
             </Button>
             <Button size="sm" variant="danger" icon="delete" onClick={remove}>
-              Delete contact
+              Delete Contact
             </Button>
           </div>
         </section>
@@ -526,7 +528,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
       {editing && (
         <form onSubmit={saveEdit} aria-labelledby="edit-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 shadow-sm flex flex-col gap-4">
           <h2 id="edit-heading" className="font-headline text-headline-sm text-light-on-surface">
-            Edit contact
+            Edit Contact
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {EDIT_FIELDS.map(([k, label, type]) => (
@@ -536,7 +538,10 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
                   type={type}
                   required={k === "name"}
                   value={form[k]}
-                  onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
+                  onChange={(e) => {
+                    const value = k === "name" ? nameInputValue(e) : e.target.value
+                    setForm((f) => ({ ...f, [k]: value }))
+                  }}
                   className={INPUT_CLASS}
                 />
               </Field>
@@ -551,7 +556,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
                 ))}
               </select>
             </Field>
-            <Field label="Relationship category" htmlFor="edit-rel">
+            <Field label="Relationship Category" htmlFor="edit-rel">
               <select id="edit-rel" value={form.relationshipType} onChange={(e) => setForm((f) => ({ ...f, relationshipType: e.target.value }))} className={INPUT_CLASS}>
                 <option value="">Select category</option>
                 {RELATIONSHIP_TYPES.map((t) => (
@@ -564,11 +569,12 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
             <Field label="Location" htmlFor="edit-location" className="sm:col-span-2">
               <input id="edit-location" type="text" value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} placeholder="e.g., San Francisco, CA" className={INPUT_CLASS} />
             </Field>
-            <Field label="Interests (comma separated)" htmlFor="edit-interests" className="sm:col-span-2">
+            <Field label="Interests (Comma Separated)" htmlFor="edit-interests" className="sm:col-span-2">
               <input id="edit-interests" type="text" value={form.interests} onChange={(e) => setForm((f) => ({ ...f, interests: e.target.value }))} className={INPUT_CLASS} />
             </Field>
-            <Field label="Tags (comma separated)" htmlFor="edit-tags" className="sm:col-span-2">
-              <input id="edit-tags" type="text" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} className={INPUT_CLASS} />
+            <Field label="Tags" htmlFor="edit-tags" className="sm:col-span-2">
+              <TagPicker id="edit-tags" describedBy="edit-tags-hint" value={splitList(form.tags)} onChange={(tags) => setForm((f) => ({ ...f, tags: tags.join(", ") }))} />
+              <p id="edit-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</p>
             </Field>
             <Field label="Notes" htmlFor="edit-notes" className="sm:col-span-2">
               <textarea id="edit-notes" rows={4} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} className={INPUT_CLASS} />
@@ -579,7 +585,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               Cancel
             </Button>
             <Button type="submit" icon="check" disabled={saving || !form.name.trim()}>
-              {saving ? "Saving..." : "Save changes"}
+              {saving ? "Saving..." : "Save Changes"}
             </Button>
           </div>
         </form>
@@ -594,7 +600,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
                   <Icon name="favorite" size={16} />
                 </span>
                 <h2 id="contact-health-heading" className="text-title-md font-title text-light-on-surface whitespace-nowrap">
-                  Relationship health
+                  Relationship Health
                 </h2>
               </div>
               <Badge tone={health.tone}>{health.label}</Badge>
@@ -621,14 +627,14 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               <div className="flex flex-col gap-0.5">
                 <span className="text-label-sm font-label text-light-on-surface">6-month cadence</span>
                 <span className="text-body-sm font-body text-light-on-surface-variant tabular-nums">
-                  {logs == null ? "Loading..." : `${stats.recent} ${stats.recent === 1 ? "touchpoint" : "touchpoints"} in 90d`}
+                  {logs == null ? "Loading..." : `${stats.recent} ${stats.recent === 1 ? "conversation" : "conversations"} in 90d`}
                 </span>
               </div>
-              <div className="flex items-end gap-1.5 h-8" aria-label="Touchpoints per month over the last 6 months">
+              <div className="flex items-end gap-1.5 h-8" aria-label="Conversations per month over the last 6 months">
                 {stats.months.map((m, i) => (
                   <span
                     key={`${m.y}-${m.m}`}
-                    title={`${m.label}: ${m.count} ${m.count === 1 ? "touchpoint" : "touchpoints"}`}
+                    title={`${m.label}: ${m.count} ${m.count === 1 ? "conversation" : "conversations"}`}
                     className={cx("w-2 rounded-sm", m.count === 0 ? "bg-light-surface-container-low" : i === 5 ? "bg-light-primary" : "bg-light-primary/60")}
                     style={{ height: m.count === 0 ? 4 : 8 + Math.round((m.count / stats.max) * 24) }}
                   />
@@ -650,7 +656,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
           <section aria-labelledby="prof-bg-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-3">
             <header className="flex items-center justify-between gap-2">
               <h2 id="prof-bg-heading" className="text-title-md font-title text-light-on-surface">
-                Professional background
+                Professional Background
               </h2>
               <Icon name="work_outline" size={18} className="text-light-on-surface-variant" />
             </header>
@@ -695,7 +701,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
           <section aria-labelledby="interests-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-3">
             <header className="flex items-center justify-between gap-2">
               <h2 id="interests-heading" className="text-title-md font-title text-light-on-surface">
-                Personal interests
+                Personal Interests
               </h2>
               <Icon name="interests" size={18} className="text-light-on-surface-variant" />
             </header>
@@ -737,7 +743,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
             <header className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 id="tasks-heading" className="text-title-md font-title text-light-on-surface">
-                  Follow-up tasks
+                  Follow-up Tasks
                 </h2>
                 <CountBadge>{contactTasks.open.length}</CountBadge>
               </div>
@@ -785,13 +791,13 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
           <section ref={followUpSectionRef} id="create-follow-up" aria-labelledby="create-followup-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4 scroll-mt-24">
             <header className="flex items-center justify-between gap-2">
               <h2 id="create-followup-heading" className="text-title-md font-title text-light-on-surface">
-                Create follow-up reminder
+                Create Follow-up Reminder
               </h2>
               <Icon name="add_alert" size={18} className="text-light-primary" />
             </header>
             <form onSubmit={createFollowUp} className="flex flex-col gap-3.5">
               <label className="flex flex-col gap-1">
-                <span className="text-label-sm font-label text-light-on-surface">Follow-up task</span>
+                <span className="text-label-sm font-label text-light-on-surface">Follow-up Task</span>
                 <textarea
                   ref={followUpInputRef}
                   rows={2}
@@ -802,12 +808,12 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
                 />
               </label>
               <div className="flex flex-col gap-1">
-                <span className="text-label-sm font-label text-light-on-surface">Remind me on</span>
+                <span className="text-label-sm font-label text-light-on-surface">Remind Me On</span>
                 <DatePicker min={isoDay()} value={followUp.dueDate} onChange={(v) => setFollowUp((f) => ({ ...f, dueDate: v }))} ariaLabel="Reminder date" />
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <Button type="submit" icon="add_alert" disabled={!followUp.dueDate}>
-                  Save reminder
+                  Save Reminder
                 </Button>
               </div>
             </form>
@@ -820,7 +826,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               <div className="flex items-center gap-2">
                 <Icon name="auto_awesome" size={20} className="text-light-primary" />
                 <h2 id="ai-memory-heading" className="font-headline text-headline-sm text-light-on-surface">
-                  AI relationship memory
+                  AI Relationship Memory
                 </h2>
               </div>
               <div className="flex items-center gap-3">
@@ -872,12 +878,12 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
 
           <section aria-labelledby="composer-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-sm flex flex-col gap-4">
             <h2 id="composer-heading" className="text-title-lg font-title text-light-on-surface">
-              Add interaction
+              Add Interaction
             </h2>
             <form onSubmit={saveNote} className="flex flex-col gap-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
-                  <span className="text-label-sm font-label text-light-on-surface-variant">Touchpoint type</span>
+                  <span className="text-label-sm font-label text-light-on-surface-variant">Conversation Type</span>
                   <select value={note.channel} onChange={(e) => setNote((n) => ({ ...n, channel: e.target.value }))} className={SMALL_INPUT}>
                     {TOUCHPOINT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -902,7 +908,7 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
               <AudioRecorder onTranscript={(text) => setNote((n) => ({ ...n, note: n.note ? `${n.note.trimEnd()} ${text}` : text }))} />
               <div className="flex items-center justify-end gap-3">
                 <Button type="submit" disabled={savingNote}>
-                  {savingNote ? "Saving..." : "Save note"}
+                  {savingNote ? "Saving..." : "Save Note"}
                 </Button>
               </div>
             </form>
@@ -910,12 +916,12 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
 
           <section aria-labelledby="history-heading" className="flex flex-col gap-4">
             <h2 id="history-heading" className="font-headline text-headline-sm text-light-on-surface">
-              Touchpoint history
+              Conversation History
             </h2>
             {logs == null ? (
               <EmptyNote icon="hourglass_empty">Loading conversation history...</EmptyNote>
             ) : sortedLogs.length === 0 ? (
-              <EmptyNote icon="forum">No touchpoints logged yet. Add one above after you talk.</EmptyNote>
+              <EmptyNote icon="forum">No conversations logged yet. Add one above after you talk.</EmptyNote>
             ) : (
               <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm divide-y divide-light-outline-variant">
                 {sortedLogs.map((l) => (
@@ -925,15 +931,15 @@ export default function ContactProfilePage({ contactId, setPage, openCompose, on
                         <span className="w-8 h-8 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center shrink-0">
                           <Icon name={CHANNEL_ICONS[l.channel] || "edit_note"} size={16} />
                         </span>
-                        <Badge tone="neutral">{l.channel || "Touchpoint"}</Badge>
+                        <Badge tone="neutral">{l.channel || "Conversation"}</Badge>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{formatDate(l.contactedAt)}</span>
                         <button
                           type="button"
                           onClick={() => removeLog(l.id)}
-                          aria-label="Delete touchpoint"
-                          title="Delete touchpoint"
+                          aria-label="Delete conversation"
+                          title="Delete conversation"
                           className="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error transition-colors duration-state-change"
                         >
                           <Icon name="delete" size={18} />
@@ -961,7 +967,7 @@ function BackLink({ onClick }) {
     <nav aria-label="Breadcrumb">
       <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
         <Icon name="arrow_back" size={18} />
-        <span className="text-label-lg font-label">Back to My Network</span>
+        <span className="text-label-lg font-label">Back To My Network</span>
       </button>
     </nav>
   )

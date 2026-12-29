@@ -1,4 +1,5 @@
 const { profileFields, profileFieldUpdates } = require("./contactFields")
+const { capitalizeName } = require("./nameCase")
 const { read, write } = require("./store")
 const { suggestResumeBucket } = require("./resumeBucketMatch")
 const { sanitizeAutofill, fillStatus, fillQuestions } = require("./autofill")
@@ -65,7 +66,7 @@ exports.createContact = async (_userId, body) => {
   const resumeBucketId = resolveResumeBucketId(data, body)
   const contact = {
     id: Date.now(),
-    name: name.trim(),
+    name: capitalizeName(name.trim()),
     email: email ?? "",
     phone: phone ?? "",
     company: company ?? "",
@@ -91,7 +92,7 @@ exports.updateContact = async (_userId, id, body) => {
   const resumeBucketId = resolveResumeBucketId(data, body, prev)
   data.contacts[idx] = {
     ...prev,
-    name: typeof body.name === "string" ? body.name.trim() : prev.name,
+    name: typeof body.name === "string" ? capitalizeName(body.name.trim()) : prev.name,
     email: body.email !== undefined ? body.email : prev.email,
     phone: body.phone !== undefined ? body.phone : prev.phone,
     company: body.company !== undefined ? body.company : prev.company,
@@ -435,6 +436,7 @@ exports.getProfile = async () => {
   return {
     profile: {
       name: typeof p.name === "string" ? p.name : "",
+      currentRole: typeof p.currentRole === "string" ? p.currentRole : "",
       careerGoals: typeof p.careerGoals === "string" ? p.careerGoals : "",
       lastResumeUpdate: typeof p.lastResumeUpdate === "string" ? p.lastResumeUpdate : "",
       hideGettingStarted: Boolean(p.hideGettingStarted),
@@ -450,7 +452,10 @@ exports.patchProfile = async (_userId, body) => {
   const data = read()
   if (!data.profile) data.profile = { name: "", careerGoals: "", lastResumeUpdate: "", hideGettingStarted: false }
   if (body.name !== undefined) {
-    data.profile.name = typeof body.name === "string" ? body.name.trim() : ""
+    data.profile.name = typeof body.name === "string" ? capitalizeName(body.name.trim()) : ""
+  }
+  if (body.currentRole !== undefined) {
+    data.profile.currentRole = typeof body.currentRole === "string" ? body.currentRole.trim().slice(0, 100) : ""
   }
   if (body.careerGoals !== undefined) {
     data.profile.careerGoals = typeof body.careerGoals === "string" ? body.careerGoals : ""

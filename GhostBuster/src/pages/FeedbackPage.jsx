@@ -4,12 +4,13 @@
  */
 import React, { useState } from "react"
 import { api } from "../api"
+import { nameInputValue } from "../nameCase"
 import { Button, Card, Chip, EmptyNote, Field, Icon, INPUT_CLASS, PageHeader } from "./ui"
 
 const TYPES = [
-  { id: "feedback", label: "Site feedback", icon: "chat" },
-  { id: "bug", label: "Bug report", icon: "bug_report" },
-  { id: "idea", label: "Feature idea", icon: "lightbulb" },
+  { id: "feedback", label: "Site Feedback", icon: "chat" },
+  { id: "bug", label: "Bug Report", icon: "bug_report" },
+  { id: "idea", label: "Feature Idea", icon: "lightbulb" },
 ]
 
 const PLACEHOLDER = {
@@ -63,13 +64,13 @@ export default function FeedbackPage() {
             Your feedback was sent anonymously. We read every response.
           </p>
           <Button variant="secondary" icon="add" onClick={() => setSent(false)}>
-            Send more feedback
+            Send More Feedback
           </Button>
         </Card>
       ) : (
         <Card as="form" onSubmit={submit} className="p-6 flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-label-sm font-label text-light-on-surface mb-2">What kind of feedback?</legend>
+            <legend className="text-label-sm font-label text-light-on-surface mb-2">What Kind Of Feedback?</legend>
             <div className="flex flex-wrap gap-2">
               {TYPES.map((t) => (
                 <Chip key={t.id} active={type === t.id} onClick={() => setType(t.id)} aria-pressed={type === t.id}>
@@ -80,7 +81,7 @@ export default function FeedbackPage() {
             </div>
           </fieldset>
 
-          <Field label={type === "bug" ? "Describe the bug" : "Your feedback"} htmlFor="fb-message">
+          <Field label={type === "bug" ? "Describe The Bug" : "Your Feedback"} htmlFor="fb-message">
             <textarea
               id="fb-message"
               rows={7}
@@ -93,14 +94,14 @@ export default function FeedbackPage() {
             />
           </Field>
 
-          <Field label="Name (optional)" htmlFor="fb-name">
+          <Field label="Name (Optional)" htmlFor="fb-name">
             <input
               id="fb-name"
               maxLength={80}
               className={INPUT_CLASS}
               placeholder="Leave blank to stay anonymous"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => setName(nameInputValue(e))}
               aria-describedby="fb-name-help"
             />
             <span id="fb-name-help" className="text-body-sm font-body text-light-on-surface-variant mt-1">
@@ -116,7 +117,7 @@ export default function FeedbackPage() {
               Sent anonymously unless you add your name.
             </span>
             <Button type="submit" icon="send" disabled={busy}>
-              {busy ? "Sending..." : "Send feedback"}
+              {busy ? "Sending..." : "Send Feedback"}
             </Button>
           </div>
         </Card>

@@ -62,7 +62,7 @@ export default function ApplicationMaterialsEditor({
   return (
     <div className="gb-app-materials">
       <button type="button" className="gb-app-materials__toggle" onClick={() => setOpen((v) => !v)}>
-        {open ? "Hide" : "Edit"} materials
+        {open ? "Hide" : "Edit"} Materials
         <span className="gb-app-materials__badge">
           {summary.kitName || "No kit"}
           {summary.hasCover ? " · letter" : ""}
@@ -72,7 +72,7 @@ export default function ApplicationMaterialsEditor({
       {open && (
         <div className="gb-app-materials__panel">
           <label className="gb-application-kits__label" style={{ display: "block", marginBottom: 10 }}>
-            Role kit
+            Role Kit
             <select
               value={kitId}
               onChange={(e) => setKitId(e.target.value)}
@@ -111,7 +111,7 @@ export default function ApplicationMaterialsEditor({
             </div>
           )}
           <label className="gb-application-kits__label" style={{ display: "block", marginBottom: 10 }}>
-            Cover letter override{" "}
+            Cover Letter Override{" "}
             <span style={{ fontWeight: 400, color: "var(--gb-text-faint)" }}>(blank = use kit template)</span>
             <textarea
               value={coverLetter}
@@ -177,12 +177,12 @@ export default function ApplicationMaterialsEditor({
               onClick={() => setWrittenAnswers([...(writtenAnswers || []), { prompt: "", answer: "" }])}
               {...secondaryBtn({ sm: true })}
             >
-              + Add answer
+              + Add Answer
             </button>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
             <button type="button" disabled={saving} onClick={handleSave} {...primaryBtn({ sm: true })}>
-              {saving ? "Saving…" : "Save materials"}
+              {saving ? "Saving…" : "Save Materials"}
             </button>
             <button type="button" onClick={() => setOpen(false)} {...secondaryBtn({ sm: true })}>
               Close

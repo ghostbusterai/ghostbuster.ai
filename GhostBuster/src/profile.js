@@ -5,6 +5,7 @@ export const PROFILE_UPDATED_EVENT = "gb_profile_updated"
 
 export const DEFAULT_PROFILE = {
   name: "",
+  currentRole: "",
   careerGoals: "",
   lastResumeUpdate: "",
   hideGettingStarted: false,
@@ -14,6 +15,7 @@ export function normalizeProfile(raw) {
   const p = raw && typeof raw === "object" ? raw : {}
   return {
     name: typeof p.name === "string" ? p.name : "",
+    currentRole: typeof p.currentRole === "string" ? p.currentRole : "",
     careerGoals: typeof p.careerGoals === "string" ? p.careerGoals : "",
     lastResumeUpdate: typeof p.lastResumeUpdate === "string" ? p.lastResumeUpdate : "",
     hideGettingStarted: Boolean(p.hideGettingStarted),

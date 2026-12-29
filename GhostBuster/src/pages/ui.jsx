@@ -269,9 +269,9 @@ export function formatToday(d = new Date()) {
  */
 export function healthOf(contact) {
   const d = daysSince(contact?.lastContacted)
-  if (d == null) return { key: "cooling", label: "No touchpoint yet", tone: "error", days: null }
+  if (d == null) return { key: "cooling", label: "No Conversation Yet", tone: "error", days: null }
   if (d <= 21) return { key: "healthy", label: "Healthy", tone: "success", days: d }
-  if (d <= 45) return { key: "check", label: "Needs check-in", tone: "warning", days: d }
+  if (d <= 45) return { key: "check", label: "Needs Check-in", tone: "warning", days: d }
   return { key: "cooling", label: "Cooling", tone: "error", days: d }
 }
 

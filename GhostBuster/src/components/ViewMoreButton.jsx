@@ -12,15 +12,15 @@ export default function ViewMoreButton({
   const pluralLabel = plural || `${singular}s`
   if (hiddenCount <= 0 && !showAll) return null
 
-  const btn = secondaryBtn({ sm: true, style })
+  const btn = secondaryBtn({ sm: true, style: { textTransform: "capitalize", ...style } })
 
   return (
     <button type="button" onClick={onToggle} {...btn}>
       {showAll
-        ? "Show less"
+        ? "Show Less"
         : hiddenCount > 0
-          ? `View ${hiddenCount} more ${hiddenCount === 1 ? singular : pluralLabel}`
-          : "View more"}
+          ? `View ${hiddenCount} More ${hiddenCount === 1 ? singular : pluralLabel}`
+          : "View More"}
     </button>
   )
 }

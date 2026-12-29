@@ -333,7 +333,7 @@ export default function MessageComposer({
       )}
 
       <ContentCard padding={embedded ? "12px 12px 10px" : "16px 16px 14px"} marginBottom={embedded ? 16 : 28}>
-        <CardTitle helper="Click a scenario to generate a starter message.">Quick scenarios</CardTitle>
+        <CardTitle helper="Click a scenario to generate a starter message.">Quick Scenarios</CardTitle>
       <div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {COMPOSE_SITUATIONS.map((s) => {
@@ -360,12 +360,12 @@ export default function MessageComposer({
 
         {/* Left — Inputs */}
         <ContentCard style={{ marginBottom: 0 }} padding={embedded ? "14px" : "18px 18px 16px"}>
-        <CardTitle>Message details</CardTitle>
+        <CardTitle>Message Details</CardTitle>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
           {/* Contact picker */}
           <div>
-            <label style={{ fontSize: 12, fontFamily: font.mono, color: "var(--gb-text-faint)", display: "block", marginBottom: 7, letterSpacing: 0.5 }}>CONTACT (optional)</label>
+            <label style={{ fontSize: 12, fontFamily: font.mono, color: "var(--gb-text-faint)", display: "block", marginBottom: 7, letterSpacing: 0.5 }}>CONTACT (Optional)</label>
             <select
               value={selectedContact}
               onChange={e => {
@@ -438,7 +438,7 @@ export default function MessageComposer({
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   <button type="button" onClick={applyExampleFields} disabled={loading} {...secondaryBtn({ sm: true })}>
-                    Use example fields
+                    Use Example Fields
                   </button>
                   <button
                     type="button"
@@ -453,7 +453,7 @@ export default function MessageComposer({
                     disabled={loading}
                     {...accentSoftBtn({ sm: true })}
                   >
-                    {loading ? "Generating…" : "Generate message from scenario"}
+                    {loading ? "Generating…" : "Generate Message From Scenario"}
                   </button>
                 </div>
               </div>
@@ -523,7 +523,7 @@ export default function MessageComposer({
         {/* Right — Output */}
         <ContentCard style={{ marginBottom: 0 }} padding={embedded ? "14px" : "18px 18px 16px"}>
           <CardTitle helper="This message is AI-generated and may contain errors or outdated details. Proofread carefully and edit anything that does not sound like you before copying or sending.">
-            Generated message
+            Generated Message
           </CardTitle>
           <div style={{
             background: "var(--gb-bg-elevated)", border: `1px solid ${result ? "var(--gb-border-subtle)" : "var(--gb-surface-active)"}`,
@@ -658,7 +658,7 @@ export default function MessageComposer({
                           disabled={gmailBusy != null}
                           {...accentSoftBtn()}
                         >
-                          {gmailBusy === "draft" ? "Saving…" : "Save to Gmail drafts"}
+                          {gmailBusy === "draft" ? "Saving…" : "Save To Gmail Drafts"}
                         </button>
                       </div>
 
@@ -680,7 +680,7 @@ export default function MessageComposer({
                             disabled={gmailBusy != null}
                             {...secondaryBtn()}
                           >
-                            {gmailBusy === "schedule" ? "Scheduling…" : "Schedule send"}
+                            {gmailBusy === "schedule" ? "Scheduling…" : "Schedule Send"}
                           </button>
                         </div>
                         <p style={{

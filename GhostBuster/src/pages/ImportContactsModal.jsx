@@ -153,7 +153,7 @@ export default function ImportContactsModal({ onClose, onImported }) {
               <Icon name="upload_file" size={19} />
             </span>
             <div className="flex flex-col">
-              <h2 id="import-heading" className="font-headline text-headline-sm text-light-on-surface">Import contacts</h2>
+              <h2 id="import-heading" className="font-headline text-headline-sm text-light-on-surface">Import Contacts</h2>
               <p className="text-body-sm font-body text-light-on-surface-variant">
                 Upload a CSV from Google Contacts, LinkedIn connections, or any spreadsheet with a name column.
               </p>
@@ -166,7 +166,7 @@ export default function ImportContactsModal({ onClose, onImported }) {
 
         <label className="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-lavender-border bg-lavender-soft/40 p-6 cursor-pointer hover:bg-lavender-soft/70 transition-colors duration-state-change">
           <Icon name="csv" size={24} className="text-light-primary" />
-          <span className="text-label-lg font-label text-light-on-surface">{fileName || "Choose a .csv file"}</span>
+          <span className="text-label-lg font-label text-light-on-surface">{fileName || "Choose A .csv File"}</span>
           <span className="text-body-sm font-body text-light-on-surface-variant">Columns like Name, Email, Company, Title, Phone, LinkedIn, Location, Tags, Notes</span>
           <input type="file" accept=".csv,text/csv" onChange={pick} className="sr-only" />
         </label>

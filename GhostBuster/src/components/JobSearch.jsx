@@ -65,7 +65,7 @@ export default function JobSearch({ onSave, savedUrls }) {
   return (
     <ContentCard padding="18px 18px 16px" marginBottom={24}>
       <CardTitle helper="Live openings from company job boards on Greenhouse, Lever, and Ashby. For Workday companies, paste their myworkdayjobs.com careers URL.">
-        Search open roles
+        Search Open Roles
       </CardTitle>
       <form onSubmit={search} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
         <input
@@ -131,7 +131,7 @@ export default function JobSearch({ onSave, savedUrls }) {
                         Save
                       </button>
                       <button type="button" disabled={busy} onClick={() => save(job, true)} {...primaryBtn()}>
-                        {busy ? "Working…" : "Save & fill"}
+                        {busy ? "Working…" : "Save & Fill"}
                       </button>
                     </>
                   )}

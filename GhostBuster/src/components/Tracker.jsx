@@ -200,7 +200,7 @@ function TimelineRelationshipChart({ markers, axis }) {
   if (!axis || !markers.length) return null
   return (
     <div className="gb-timeline-viz">
-      <h3 className="gb-timeline-viz__title">Relationship over time</h3>
+      <h3 className="gb-timeline-viz__title">Relationship Over Time</h3>
       <p className="gb-timeline-viz__lede">
         Each dot is a day you logged outreach. Colors match how you reached out (see legend below).
       </p>
@@ -274,9 +274,9 @@ function sortContactsForTracker(list, logs, sortBy) {
 
 /** green = on track, yellow = due soon, red = overdue, gray = no baseline */
 function warmthStatus(daysSince) {
-  if (daysSince === Infinity) return { key: "none", label: "No touch logged", color: "#6b7280", bg: "rgba(107,114,128,0.15)" }
+  if (daysSince === Infinity) return { key: "none", label: "No Touch Logged", color: "#6b7280", bg: "rgba(107,114,128,0.15)" }
   if (daysSince <= 21) return { key: "green", label: "Warm", color: "var(--gb-accent)", bg: "var(--gb-accent-soft)" }
-  if (daysSince <= 45) return { key: "yellow", label: "Check in soon", color: "var(--gb-warning)", bg: "var(--gb-warning-soft)" }
+  if (daysSince <= 45) return { key: "yellow", label: "Check In Soon", color: "var(--gb-warning)", bg: "var(--gb-warning-soft)" }
   return { key: "red", label: "Overdue", color: "var(--gb-danger)", bg: "var(--gb-danger-soft)" }
 }
 
@@ -550,7 +550,7 @@ export default function Tracker() {
 
       {/* Filter + sort */}
       <ContentCard padding="18px 18px 14px" marginBottom={20}>
-        <CardTitle style={{ marginBottom: 14 }}>Filter & sort</CardTitle>
+        <CardTitle style={{ marginBottom: 14 }}>Filter & Sort</CardTitle>
       <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <label style={{ fontSize: 12, fontFamily: font.mono, color: "var(--gb-text-faint)" }}>CONTACT</label>
@@ -588,14 +588,14 @@ export default function Tracker() {
       {/* Per-contact warmth */}
       <section className="gb-reveal-block" aria-labelledby="tracker-warmth-title">
         <CardTitle helper="Open a contact for the full timeline. Taller bars mean more logged touches that week — hover any bar for the exact dates.">
-          <span id="tracker-warmth-title">Connection warmth</span>
+          <span id="tracker-warmth-title">Connection Warmth</span>
         </CardTitle>
       <div className="gb-legend-grid gb-reveal-stagger">
         {[
           { c: "var(--gb-accent)", label: "Warm", detail: "Last touch within 21 days" },
-          { c: "var(--gb-warning)", label: "Check in soon", detail: "22–45 days since last touch" },
+          { c: "var(--gb-warning)", label: "Check In Soon", detail: "22–45 days since last touch" },
           { c: "var(--gb-danger)", label: "Overdue", detail: "More than 45 days since last touch" },
-          { c: "#6b7280", label: "No touch logged", detail: "No outreach recorded yet" },
+          { c: "#6b7280", label: "No Touch Logged", detail: "No outreach recorded yet" },
         ].map((x) => (
           <span key={x.label} className="gb-legend-chip">
             <span className="gb-legend-chip__dot" style={{ background: x.c }} />
@@ -694,10 +694,10 @@ export default function Tracker() {
       {/* Recent logs table */}
       <section className="gb-reveal-block" style={{ marginTop: 26 }}>
       <CardTitle helper="A log of every outreach you record. Newest first. Click a row to open that contact's timeline.">
-        Touchpoint history
+        Conversation History
       </CardTitle>
       {filteredLogs.length === 0 ? (
-        <div style={{ color: "var(--gb-text-faint)", fontSize: 14 }}>No logs yet. Use the Log touchpoint button.</div>
+        <div style={{ color: "var(--gb-text-faint)", fontSize: 14 }}>No logs yet. Use the Log Conversation button.</div>
       ) : (
         <div style={{ overflowX: "auto", borderRadius: 12, border: "1px solid var(--gb-surface-active)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -705,7 +705,7 @@ export default function Tracker() {
               <tr style={{ background: "var(--gb-surface-hover)", textAlign: "left" }}>
                 <th style={{ padding: 12, fontFamily: font.mono, color: "var(--gb-text-muted)" }}>When</th>
                 <th style={{ padding: 12, fontFamily: font.mono, color: "var(--gb-text-muted)" }}>Contact</th>
-                <th style={{ padding: 12, fontFamily: font.mono, color: "var(--gb-text-muted)" }}>How you reached out</th>
+                <th style={{ padding: 12, fontFamily: font.mono, color: "var(--gb-text-muted)" }}>How You Reached Out</th>
                 <th style={{ padding: 12, fontFamily: font.mono, color: "var(--gb-text-muted)" }}>Notes</th>
                 <th style={{ padding: 12 }} />
               </tr>
@@ -750,7 +750,7 @@ export default function Tracker() {
             hiddenCount={hiddenHistoryCount}
             showAll={showAllHistory}
             onToggle={() => setShowAllHistory((v) => !v)}
-            singular="touchpoint"
+            singular="conversation"
             style={{ margin: "12px 14px 14px" }}
           />
         </div>
@@ -818,13 +818,13 @@ export default function Tracker() {
                     lineHeight: 1.3,
                   }}
                 >
-                  Log a touchpoint
+                  Log a conversation
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setLogPanelOpen(false)}
-                aria-label="Close log touchpoint"
+                aria-label="Close log conversation"
                 className={`${uiClass.iconBtn} gb-icon-btn--round`}
               >
                 ×
@@ -938,7 +938,7 @@ export default function Tracker() {
                 disabled={!logContactId || savingLog}
                 {...primaryBtn({ fullWidth: true, style: { marginTop: 4 } })}
               >
-                {savingLog ? "Saving…" : "Add touchpoint"}
+                {savingLog ? "Saving…" : "Add Conversation"}
               </button>
             </form>
           </div>
@@ -950,13 +950,13 @@ export default function Tracker() {
               if (filterContactId) setLogContactId(filterContactId)
               setLogPanelOpen(true)
             }}
-            aria-label="Log a touchpoint"
-            title="Log a touchpoint"
+            aria-label="Log a conversation"
+            title="Log a conversation"
           >
             <span style={{ fontSize: 26, lineHeight: 1, display: "flex", fontWeight: 700 }} aria-hidden>
               +
             </span>
-            Log touchpoint
+            Log Conversation
           </button>
         )}
       </div>
@@ -1077,7 +1077,7 @@ export default function Tracker() {
               {timelineEntries.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "32px 16px", color: "var(--gb-text-muted)", fontSize: 14, fontFamily: font.h1, lineHeight: 1.6 }}>
                   No outreach logged yet. Use the{" "}
-                  <strong style={{ color: "var(--gb-text)" }}>Log touchpoint</strong> button to record when you reach out, and
+                  <strong style={{ color: "var(--gb-text)" }}>Log conversation</strong> button to record when you reach out, and
                   it will show up here.
                 </div>
               ) : (
@@ -1086,11 +1086,11 @@ export default function Tracker() {
                     <div className="gb-tracker-summary-grid">
                       {[
                         {
-                          label: "Touchpoints",
+                          label: "Conversations",
                           value: `${timelineSummary.count}`,
                         },
                         {
-                          label: "Last contact",
+                          label: "Last Contact",
                           value: timelineSummary.lastMs ? formatRelativeTouch(timelineSummary.lastMs) : "—",
                         },
                         {
@@ -1131,7 +1131,7 @@ export default function Tracker() {
                         color: "var(--gb-text)",
                       }}
                     >
-                      Touchpoints
+                      Conversations
                     </div>
                     <div
                       style={{
@@ -1222,7 +1222,7 @@ export default function Tracker() {
                             >
                               {entry.note?.trim()
                                 ? entry.note
-                                : "No notes for this touchpoint. Add context when logging outreach so you remember what you discussed."}
+                                : "No notes for this conversation. Add context when logging outreach so you remember what you discussed."}
                             </div>
                           </div>
                         </div>
@@ -1233,7 +1233,7 @@ export default function Tracker() {
                     hiddenCount={hiddenModalTouchpointCount}
                     showAll={showAllModalTouchpoints}
                     onToggle={() => setShowAllModalTouchpoints((v) => !v)}
-                    singular="touchpoint"
+                    singular="conversation"
                     style={{ width: "100%", marginTop: 12, alignSelf: "stretch" }}
                   />
                 </>
@@ -1251,7 +1251,7 @@ export default function Tracker() {
               }}
             >
               <span style={{ fontSize: 12, fontFamily: font.h1, color: "var(--gb-text-muted)" }}>
-                {timelineEntries.length} touchpoint{timelineEntries.length !== 1 ? "s" : ""} logged
+                {timelineEntries.length} conversation{timelineEntries.length !== 1 ? "s" : ""} logged
               </span>
               <button type="button" onClick={() => setTimelineContactId(null)} {...secondaryBtn()}>
                 Close

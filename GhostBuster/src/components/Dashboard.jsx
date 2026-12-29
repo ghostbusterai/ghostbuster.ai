@@ -398,7 +398,7 @@ export default function Dashboard({ setPage }) {
     for (const log of outreachLogs) {
       const person = contactById.get(log.contactId)
       const ts = parseDay(log.contactedAt) || Number(log.id) || 0
-      const ch = log.channel ? String(log.channel) : "Touchpoint"
+      const ch = log.channel ? String(log.channel) : "Conversation"
       const note = log.note?.trim()
       items.push({
         id: `log-${log.id}`,
@@ -406,7 +406,7 @@ export default function Dashboard({ setPage }) {
         ts,
         accent: "#5be4d8",
         title: person?.name ? `${person.name} · ${ch}` : `Outreach · ${ch}`,
-        detail: note || "Logged touchpoint",
+        detail: note || "Logged conversation",
         page: "tracker",
       })
     }

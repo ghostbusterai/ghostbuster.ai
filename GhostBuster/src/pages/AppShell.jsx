@@ -5,12 +5,13 @@
  */
 import React, { useEffect, useState } from "react"
 import { Icon, IconButton, Button, CountBadge, Avatar, cx } from "./ui"
+import { PROFILE_UPDATED_EVENT } from "../profile"
 import GhostBusterLogo from "../components/GhostBusterLogo"
 
 export const NAV_ITEMS = [
   { id: "dashboard", label: "Home", icon: "home" },
   { id: "contacts", label: "My Network", icon: "group", countKey: "contacts" },
-  { id: "conversations", label: "Touchpoints", icon: "forum" },
+  { id: "conversations", label: "Conversations", icon: "forum" },
   { id: "assistant", label: "AI Assistant", icon: "auto_awesome" },
   { id: "radar", label: "Opportunity Radar", icon: "radar", countKey: "radar", badge: true },
   { id: "reminders", label: "Follow-ups", icon: "schedule", countKey: "followUps", warn: true },
@@ -35,6 +36,13 @@ export default function AppShell({
   const [navOpen, setNavOpen] = useState(false)
   const [query, setQuery] = useState("")
   const activeId = NAV_PARENT[page] || page
+  // Name and current role for the corner card: sent when the app loads the profile and when Settings saves it.
+  const [profile, setProfile] = useState(null)
+  useEffect(() => {
+    const onProfile = (e) => setProfile(e.detail)
+    window.addEventListener(PROFILE_UPDATED_EVENT, onProfile)
+    return () => window.removeEventListener(PROFILE_UPDATED_EVENT, onProfile)
+  }, [])
 
   useEffect(() => {
     setNavOpen(false)
@@ -140,10 +148,10 @@ export default function AppShell({
             onClick={() => go("settings")}
             className="flex items-center gap-3 min-w-0 text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
-            <Avatar name={user?.name || "You"} />
+            <Avatar name={profile?.name || user?.name || "You"} />
             <span className="flex flex-col min-w-0">
-              <span className="font-title text-title-sm text-light-on-surface truncate">{user?.name || "Your account"}</span>
-              <span className="font-label text-label-sm text-light-on-surface-variant truncate">{user?.email || ""}</span>
+              <span className="font-title text-title-sm text-light-on-surface truncate">{profile?.name || user?.name || "Your Account"}</span>
+              <span className="font-label text-label-sm text-light-on-surface-variant truncate">{profile?.currentRole || user?.email || ""}</span>
             </span>
           </button>
           <button
@@ -212,7 +220,7 @@ export default function AppShell({
           <div className="flex items-center gap-3 shrink-0">
             <IconButton icon="notifications" label="Follow-ups" dot={hasUnread} onClick={() => go("reminders")} />
             <Button icon="person_add" onClick={onQuickAdd} className="!py-2">
-              <span className="hidden sm:inline">Quick add contact</span>
+              <span className="hidden sm:inline">Quick Add Contact</span>
             </Button>
           </div>
         </header>

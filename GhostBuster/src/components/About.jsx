@@ -123,7 +123,7 @@ function FounderCard({ founder }) {
 export default function About() {
   return (
     <PageShell>
-      <PageHero eyebrow="GhostBuster" title="About us" subtitle={PRODUCT_TAGLINE}>
+      <PageHero eyebrow="GhostBuster" title="About Us" subtitle={PRODUCT_TAGLINE}>
         <div className="gb-about-hero-brand" style={{ marginTop: 20 }}>
           <BrandName variant="hero" />
         </div>
@@ -131,7 +131,7 @@ export default function About() {
 
       <section className="gb-stat-showcase gb-stat-showcase--about gb-scroll-reveal" aria-labelledby="about-proof-title">
         <h2 id="about-proof-title" className="gb-stat-showcase__title gb-reveal-line">
-          <span>Built to scale with your network</span>
+          <span>Built To Scale With Your Network</span>
         </h2>
         <div className="gb-snapshot-grid gb-stat-showcase__grid gb-reveal-stagger">
           {PRODUCT_PROOF_STATS.map((item) => (
@@ -215,7 +215,7 @@ export default function About() {
       <SectionLabel>Co-founders</SectionLabel>
       <ContentCard marginBottom={24}>
         <CardTitle helper="GhostBuster is built by students, for students navigating professional networking.">
-          The team
+          The Team
         </CardTitle>
         <div
           className="gb-reveal-stagger"

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react"
 import { api, BASE } from "../api"
+import { capitalizeName, nameInputValue } from "../nameCase"
 import { useTheme } from "../ThemeContext"
 import {
   LS_PROFILE,
@@ -44,6 +45,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
   const [profile, setProfile] = useState(() => readLocalProfile())
   const [profileLoading, setProfileLoading] = useState(true)
   const [name, setName] = useState(() => readLocalProfile().name || user?.name || "")
+  const [currentRole, setCurrentRole] = useState(() => readLocalProfile().currentRole || "")
   const [careerGoals, setCareerGoals] = useState(() => readLocalProfile().careerGoals || "")
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -73,6 +75,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
         if (cancelled) return
         const next = applyProfile(p)
         setName(next.name || user?.name || "")
+        setCurrentRole(next.currentRole)
         setCareerGoals(next.careerGoals)
       })
       .catch(() => {})
@@ -92,16 +95,19 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
   }, [applyProfile, user?.name])
 
   const dirty =
-    name.trim() !== (profile.name || user?.name || "").trim() || careerGoals.trim() !== (profile.careerGoals || "").trim()
+    name.trim() !== (profile.name || user?.name || "").trim() ||
+    currentRole.trim() !== (profile.currentRole || "").trim() ||
+    careerGoals.trim() !== (profile.careerGoals || "").trim()
 
   async function saveProfile() {
     if (saving) return
     setSaving(true)
     setError("")
-    const payload = { name: name.trim(), careerGoals: careerGoals.trim() }
+    const payload = { name: capitalizeName(name.trim()), currentRole: currentRole.trim(), careerGoals: careerGoals.trim() }
     try {
       const { profile: p } = await api.patchProfile(payload)
-      applyProfile(p)
+      const next = applyProfile(p)
+      setName(next.name || user?.name || "")
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch (err) {
@@ -197,11 +203,11 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
   return (
     <>
       <PageHeader
-        title="Settings & preferences"
+        title="Settings & Preferences"
         subtitle="Manage your profile, compose defaults, appearance, connected Google tools, and your data."
         actions={
           <Button icon={saved ? "check_circle" : "check"} onClick={saveProfile} disabled={saving || profileLoading || (!dirty && !saved)}>
-            {saving ? "Saving…" : saved ? "Saved" : "Save preferences"}
+            {saving ? "Saving…" : saved ? "Saved" : "Save Preferences"}
           </Button>
         }
       />
@@ -216,7 +222,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
         <div className="xl:col-span-7 flex flex-col gap-6 min-w-0">
           <section aria-labelledby="profile-sec-heading" className={cx(CARD, "gap-5")}>
-            <CardHeader id="profile-sec-heading" title="User profile" icon="person" />
+            <CardHeader id="profile-sec-heading" title="User Profile" icon="person" />
             <div className="flex items-center gap-4 min-w-0">
               <Avatar name={displayName} size={56} />
               <div className="flex flex-col gap-1 min-w-0">
@@ -225,17 +231,29 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Full name" htmlFor="settings-name">
+              <Field label="Full Name" htmlFor="settings-name">
                 <input
                   id="settings-name"
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => setName(nameInputValue(e))}
                   disabled={profileLoading}
                   className={INPUT_CLASS}
                 />
               </Field>
-              <Field label="Email" htmlFor="settings-email">
+              <Field label="Current Role" htmlFor="settings-role">
+                <input
+                  id="settings-role"
+                  type="text"
+                  value={currentRole}
+                  onChange={(e) => setCurrentRole(e.target.value)}
+                  disabled={profileLoading}
+                  maxLength={100}
+                  placeholder="e.g., Product & Strategy"
+                  className={INPUT_CLASS}
+                />
+              </Field>
+              <Field label="Email" htmlFor="settings-email" className="sm:col-span-2">
                 <input
                   id="settings-email"
                   type="email"
@@ -244,7 +262,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                   className={cx(INPUT_CLASS, "bg-light-surface-container-low text-light-on-surface-variant")}
                 />
               </Field>
-              <Field label="Career goals" htmlFor="settings-goals" className="sm:col-span-2">
+              <Field label="Career Goals" htmlFor="settings-goals" className="sm:col-span-2">
                 <textarea
                   id="settings-goals"
                   rows={3}
@@ -266,7 +284,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
               <div className="flex items-center gap-2">
                 <Icon name="auto_awesome" size={20} className="text-light-primary" />
                 <h2 id="defaults-heading" className="font-headline text-headline-sm text-light-on-surface">
-                  Networking defaults
+                  Networking Defaults
                 </h2>
               </div>
               {prefsSaved && <span className="text-label-md font-label text-success">Saved</span>}
@@ -275,7 +293,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded bg-light-surface-container-lowest border border-light-outline-variant p-3.5">
                 <div className="flex flex-col">
                   <label htmlFor="settings-tone" className="text-title-sm font-title text-light-on-surface">
-                    Default message tone
+                    Default Message Tone
                   </label>
                   <span className="text-body-sm font-body text-light-on-surface-variant">Pre-selected when you open Compose</span>
                 </div>
@@ -294,14 +312,14 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
               </div>
               <ToggleRow
                 className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-3.5"
-                title="Prefill background from career goals"
+                title="Prefill Background From Career Goals"
                 detail="Fills in “Your background” in Compose using the career goals above"
                 checked={prefs.prefillBackgroundFromGoals}
                 onChange={(v) => updatePrefs({ prefillBackgroundFromGoals: v })}
               />
               <ToggleRow
                 className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-3.5"
-                title="Add new reminders to Google Calendar"
+                title="Add New Reminders To Google Calendar"
                 detail="Default for reminders you create. You can still change it per reminder. Needs Google connected."
                 checked={prefs.defaultSyncToCalendar}
                 onChange={(v) => updatePrefs({ defaultSyncToCalendar: v })}
@@ -334,7 +352,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                     <Icon name={o.icon} size={20} />
                     <span className="flex flex-col">
                       <span className="text-title-sm font-title">{o.label}</span>
-                      <span className="text-body-sm font-body text-light-on-surface-variant">{active ? "Active" : `Switch to ${o.label.toLowerCase()}`}</span>
+                      <span className="text-body-sm font-body text-light-on-surface-variant">{active ? "Active" : `Switch To ${o.label}`}</span>
                     </span>
                   </button>
                 )
@@ -345,16 +363,16 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
           <section aria-labelledby="tutorial-heading" className={CARD}>
             <CardHeader id="tutorial-heading" title="Tutorial" icon="school" />
             <p className="text-body-sm font-body text-light-on-surface-variant">
-              A quick tour of Home, My Network, Touchpoints, the AI Assistant, Opportunity Radar and Follow-ups.
+              A quick tour of Home, My Network, Conversations, the AI Assistant, Opportunity Radar and Follow-ups.
             </p>
             <div>
               <Button icon="play_circle" variant="secondary" onClick={() => onOpenTutorial?.()}>
-                Open tutorial
+                Open Tutorial
               </Button>
             </div>
             <ToggleRow
               className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-3.5"
-              title="Show the tutorial when I sign in"
+              title="Show The Tutorial When I Sign In"
               detail={profile.hideGettingStarted ? "Turned off. You can still open it here any time." : "It opens after you sign in until you choose not to show it again."}
               checked={!profile.hideGettingStarted}
               disabled={profileLoading || tutorialBusy}
@@ -410,7 +428,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                 </div>
                 <ToggleRow
                   className="pt-1"
-                  title="Gmail follow-up reminders"
+                  title="Gmail Follow-up Reminders"
                   detail={
                     google.connected
                       ? "Checks recruiter emails a couple of times a day and adds reminders. Turning this on asks for Gmail read access."
@@ -425,7 +443,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
           </section>
 
           <section aria-labelledby="privacy-heading" className={CARD}>
-            <CardHeader id="privacy-heading" title="Data privacy" icon="verified_user" />
+            <CardHeader id="privacy-heading" title="Data Privacy" icon="verified_user" />
             <p className="text-body-sm font-body text-light-on-surface-variant text-pretty">
               Your contacts, notes, reminders, and applications are stored for your account only. When you use AI
               features, the relevant records are sent to our AI provider to write the answer or draft. Nothing is shared
@@ -445,7 +463,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                     onClick={() => setConfirmDelete(true)}
                     className="px-3.5 py-2 rounded bg-light-error-container text-light-on-error-container hover:opacity-90 transition-opacity duration-state-change"
                   >
-                    <span className="text-label-md font-label">Delete account</span>
+                    <span className="text-label-md font-label">Delete Account</span>
                   </button>
                 </div>
               ) : (
@@ -455,7 +473,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="danger" size="sm" onClick={deleteAccount} disabled={deleting}>
-                      {deleting ? "Deleting…" : "Permanently delete everything"}
+                      {deleting ? "Deleting…" : "Permanently Delete Everything"}
                     </Button>
                     <Button variant="secondary" size="sm" onClick={() => setConfirmDelete(false)} disabled={deleting}>
                       Cancel
@@ -473,7 +491,7 @@ export default function SettingsPage({ setPage, user, onLogout, onAccountDeleted
                 Signed in as {user?.email || displayName}
               </span>
               <Button variant="secondary" size="sm" icon="logout" onClick={() => onLogout?.()}>
-                Sign out
+                Sign Out
               </Button>
             </div>
           </section>

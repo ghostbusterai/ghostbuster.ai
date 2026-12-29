@@ -9,15 +9,15 @@ const SECTIONS = [
   {
     title: "Contact",
     fields: [
-      ["firstName", "First name"],
-      ["lastName", "Last name"],
-      ["preferredName", "Preferred name"],
+      ["firstName", "First Name"],
+      ["lastName", "Last Name"],
+      ["preferredName", "Preferred Name"],
       ["email", "Email"],
       ["phone", "Phone"],
-      ["addressLine1", "Street address"],
+      ["addressLine1", "Street Address"],
       ["city", "City"],
       ["state", "State"],
-      ["postalCode", "ZIP / postal code"],
+      ["postalCode", "ZIP / Postal Code"],
       ["country", "Country"],
     ],
   },
@@ -26,19 +26,19 @@ const SECTIONS = [
     fields: [
       ["linkedin", "LinkedIn URL"],
       ["github", "GitHub URL"],
-      ["website", "Portfolio / website"],
+      ["website", "Portfolio / Website"],
     ],
   },
   {
-    title: "Education & work",
+    title: "Education & Work",
     fields: [
       ["school", "School"],
       ["degree", "Degree (e.g. Bachelor of Science)"],
       ["major", "Major"],
       ["graduationDate", "Graduation (e.g. May 2027)"],
       ["gpa", "GPA"],
-      ["currentCompany", "Current / most recent employer"],
-      ["currentTitle", "Current / most recent title"],
+      ["currentCompany", "Current / Most Recent Employer"],
+      ["currentTitle", "Current / Most Recent Title"],
     ],
   },
 ]
@@ -53,7 +53,7 @@ const EEO = [
   ["gender", "Gender", ["Female", "Male", "Non-binary", DECLINE]],
   [
     "ethnicity",
-    "Race / ethnicity",
+    "Race / Ethnicity",
     [
       "Asian",
       "Black or African American",
@@ -65,7 +65,7 @@ const EEO = [
       DECLINE,
     ],
   ],
-  ["veteran", "Veteran status", ["I am not a protected veteran", "I identify as one or more of the classifications of protected veteran", DECLINE]],
+  ["veteran", "Veteran Status", ["I am not a protected veteran", "I identify as one or more of the classifications of protected veteran", DECLINE]],
   ["disability", "Disability", ["No, I do not have a disability", "Yes, I have a disability", "I do not want to answer"]],
 ]
 
@@ -102,10 +102,10 @@ export default function AutofillProfile() {
   return (
     <ContentCard padding="18px 18px 16px" marginBottom={24}>
       <CardTitle helper="What the GhostBuster Autofill extension types into Workday, Greenhouse, Lever, and Ashby forms. Written questions are left for you.">
-        Autofill profile
+        Autofill Profile
       </CardTitle>
       <button type="button" onClick={() => setOpen((v) => !v)} {...accentSoftBtn()}>
-        {open ? "Hide profile" : "Edit autofill profile"}
+        {open ? "Hide Profile" : "Edit Autofill Profile"}
       </button>
 
       {open && !form && !message && (
@@ -161,7 +161,7 @@ export default function AutofillProfile() {
 
           <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 18 }}>
             <button type="button" onClick={save} disabled={saving} {...primaryBtn()}>
-              {saving ? "Saving…" : "Save profile"}
+              {saving ? "Saving…" : "Save Profile"}
             </button>
           </div>
         </div>

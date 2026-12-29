@@ -165,7 +165,7 @@ export default function GmailContacts({ onContactsChanged }) {
           </span>
           <div className="flex flex-col min-w-0">
             <h2 className="flex items-center gap-2 text-title-md font-title text-light-on-surface">
-              Add contacts from Gmail
+              Add Contacts From Gmail
               {enabled && !unavailable && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-success text-label-sm font-label">On</span>
               )}
@@ -182,11 +182,11 @@ export default function GmailContacts({ onContactsChanged }) {
           <div className="flex items-center gap-2 shrink-0">
             {enabled && (
               <Button variant="secondary" size="sm" icon="sync" iconClassName="text-light-primary" onClick={scan} disabled={Boolean(busy)}>
-                {busy === "scan" ? "Checking Gmail…" : "Scan now"}
+                {busy === "scan" ? "Checking Gmail…" : "Scan Now"}
               </Button>
             )}
             <Button variant={enabled ? "secondary" : "primary"} size="sm" onClick={toggle} disabled={Boolean(busy)}>
-              {enabled ? "Turn off" : busy === "toggle" ? "Connecting…" : "Turn on"}
+              {enabled ? "Turn Off" : busy === "toggle" ? "Connecting…" : "Turn On"}
             </Button>
           </div>
         )}
@@ -238,7 +238,7 @@ export default function GmailContacts({ onContactsChanged }) {
           <div className="flex items-center justify-between gap-2">
             <span className="text-label-md font-label text-light-primary">Found in your Gmail</span>
             <Button variant="tertiary" size="sm" onClick={addAll} disabled={Boolean(busy)}>
-              Add all
+              Add All
             </Button>
           </div>
           {suggestions.map((s) => (

@@ -25,7 +25,7 @@ export const ANTI_GHOST_GREETINGS = [
   "You're doing the work that builds a strong network.",
   "A two-sentence hello can restart a great conversation.",
   "Your career network is something you're actively growing.",
-  "Each touchpoint strengthens a relationship you already started.",
+  "Each conversation strengthens a relationship you already started.",
   "Showing up thoughtfully is how lasting connections are built.",
 ]
 export function pickRandomGreeting(pool = ANTI_GHOST_GREETINGS) {

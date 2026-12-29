@@ -71,7 +71,7 @@ export default function AiMetricsCard({ embedded }) {
             <Stat label="p95" value={fmtMs(o.p95LatencyMs)} />
             <Stat label="Cost" value={fmtUsd(o.totalCostUsd)} />
             <Stat label="Avg/call" value={fmtUsd(o.avgCostUsd)} />
-            <Stat label="Cache hits" value={pct(o.cacheHitRate)} />
+            <Stat label="Cache Hits" value={pct(o.cacheHitRate)} />
             <Stat label="Errors" value={pct(o.errorRate)} />
           </div>
           {data.byRoute.length > 0 && (

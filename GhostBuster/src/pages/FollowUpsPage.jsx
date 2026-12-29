@@ -29,10 +29,10 @@ function statusOf(r) {
 }
 
 const STAT_CARDS = [
-  { key: "today", label: "Due today", icon: "today", iconClass: "text-warning" },
+  { key: "today", label: "Due Today", icon: "today", iconClass: "text-warning" },
   { key: "overdue", label: "Overdue", icon: "error_outline", iconClass: "text-light-error", valueClass: "text-light-error" },
-  { key: "upcoming", label: "Upcoming (14 days)", icon: "event", iconClass: "text-light-primary" },
-  { key: "waiting", label: "Waiting for responses", icon: "hourglass_top", iconClass: "text-light-secondary" },
+  { key: "upcoming", label: "Upcoming (14 Days)", icon: "event", iconClass: "text-light-primary" },
+  { key: "waiting", label: "Waiting For Responses", icon: "hourglass_top", iconClass: "text-light-secondary" },
 ]
 
 // Gmail follow-up reminders ("Follow up on ...") mean you wrote last; treat them as waiting when unset.
@@ -53,9 +53,9 @@ function promiseError(e) {
 }
 
 const FILTERS = [
-  ["active", "All active"],
+  ["active", "All Active"],
   ["overdue", "Overdue"],
-  ["today", "Due today"],
+  ["today", "Due Today"],
   ["upcoming", "Upcoming"],
   ["completed", "Completed"],
 ]
@@ -283,7 +283,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
               setTimeout(() => el.focus(), 250)
             }}
           >
-            New reminder
+            New Reminder
           </Button>
         </div>
       </section>
@@ -343,7 +343,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
           <section aria-labelledby="tasks-table-heading" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 id="tasks-table-heading" className="font-headline text-headline-sm text-light-on-surface">
-                Follow-up queue
+                Follow-up Queue
               </h2>
               <span className="text-label-sm font-label text-light-on-surface-variant">
                 {queue.length} {queue.length === 1 ? "reminder" : "reminders"}
@@ -400,12 +400,12 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                             )}
                             {st === "overdue" && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums">
-                                <span className="text-label-sm font-label">{daysOverdue(r)}d overdue</span>
+                                <span className="text-label-sm font-label">{daysOverdue(r)}d Overdue</span>
                               </span>
                             )}
                             {st === "today" && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-warning tabular-nums">
-                                <span className="text-label-sm font-label">Due today</span>
+                                <span className="text-label-sm font-label">Due Today</span>
                               </span>
                             )}
                             {st === "upcoming" && (
@@ -458,7 +458,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-lavender-soft hover:text-light-primary transition-colors duration-state-change disabled:opacity-50"
                                 >
                                   <Icon name="hourglass_top" size={16} />
-                                  <span className="text-label-sm font-label">Mark as waiting</span>
+                                  <span className="text-label-sm font-label">Mark As Waiting</span>
                                 </button>
                               )}
                             </div>
@@ -506,7 +506,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-lavender-soft border border-lavender-border text-light-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap disabled:opacity-50"
                         >
                           <Icon name={r.done ? "undo" : "check_circle"} size={16} />
-                          <span className="text-label-md font-label">{r.done ? "Reopen" : "Mark complete"}</span>
+                          <span className="text-label-md font-label">{r.done ? "Reopen" : "Mark Complete"}</span>
                         </button>
                       </div>
                     </div>
@@ -519,9 +519,9 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
           <section aria-labelledby="waiting-heading" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 id="waiting-heading" className="font-headline text-headline-sm text-light-on-surface">
-                Waiting for responses
+                Waiting For Responses
               </h2>
-              <span className="text-label-sm font-label text-light-on-surface-variant">Messages sent awaiting reply</span>
+              <span className="text-label-sm font-label text-light-on-surface-variant">Messages Sent Awaiting Reply</span>
             </div>
             <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm divide-y divide-light-outline-variant">
               {waitingList.length === 0 ? (
@@ -563,7 +563,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                           onClick={() => run(r.id, () => api.patchReminder(r.id, { done: true, waitingOn: false }), "Marked as replied.")}
                           className="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-lavender-soft transition-colors duration-state-change disabled:opacity-50"
                         >
-                          <span className="text-label-md font-label">Got a reply</span>
+                          <span className="text-label-md font-label">Got A Reply</span>
                         </button>
                       </div>
                     </div>
@@ -584,7 +584,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                 <div className="flex items-center gap-2">
                   <Icon name="auto_awesome" size={20} className="text-light-primary" />
                   <h2 id="smart-suggestions-heading" className="text-title-md font-title text-light-on-surface">
-                    Smart follow-up suggestions
+                    Smart Follow-up Suggestions
                   </h2>
                 </div>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-lavender-soft border border-lavender-border text-light-primary shrink-0 whitespace-nowrap">
@@ -616,7 +616,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                         onClick={() => approve(s)}
                         className="px-3 py-1 rounded bg-light-primary text-light-on-primary hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-50"
                       >
-                        <span className="text-label-sm font-label">Approve &amp; schedule</span>
+                        <span className="text-label-sm font-label">Approve &amp; Schedule</span>
                       </button>
                     </div>
                   </article>
@@ -639,7 +639,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="add-reminder-heading" className="text-title-md font-title text-light-on-surface">
-                Quick add reminder
+                Quick Add Reminder
               </h2>
               <Icon name="add_alert" size={19} className="text-light-primary" />
             </div>
@@ -700,7 +700,7 @@ export default function FollowUpsPage({ openContact, onDataChanged, openCompose 
                 disabled={quickBusy}
                 className="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label hover:bg-light-on-primary-container transition-colors duration-state-change disabled:opacity-60"
               >
-                <span className="text-label-lg font-label">{quickBusy ? "Scheduling..." : "Schedule follow-up"}</span>
+                <span className="text-label-lg font-label">{quickBusy ? "Scheduling..." : "Schedule Follow-up"}</span>
               </button>
               {quickMsg && (
                 <p role="status" className="text-body-sm font-body text-success">
@@ -773,7 +773,7 @@ function PromisesPanel({ promises, busy, error, onRefresh, onToggle, openContact
         <div className="flex items-center gap-2">
           <Icon name="handshake" size={20} className="text-light-primary" />
           <h2 id="promises-heading" className="font-headline text-headline-sm text-light-on-surface">
-            Promises made &amp; received
+            Promises Made &amp; Received
           </h2>
         </div>
         <button
@@ -783,7 +783,7 @@ function PromisesPanel({ promises, busy, error, onRefresh, onToggle, openContact
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-light-primary hover:bg-lavender-soft transition-colors duration-state-change disabled:opacity-60 shrink-0"
         >
           <Icon name={busy ? "progress_activity" : "refresh"} size={16} className={busy ? "animate-spin" : ""} />
-          <span className="text-label-sm font-label">{busy ? "Reading notes..." : "Refresh"}</span>
+          <span className="text-label-sm font-label">{busy ? "Reading Notes..." : "Refresh"}</span>
         </button>
       </header>
       {error && <p className="text-body-sm font-body text-light-error">{error}</p>}

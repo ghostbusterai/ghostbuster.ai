@@ -93,8 +93,8 @@ export default function DatePicker({ id, value, onChange, min, max, placeholder 
   const quick = [
     ["Today", today],
     ["Tomorrow", addDays(today, 1)],
-    ["In 3 days", addDays(today, 3)],
-    ["Next week", nextMonday(today)],
+    ["In 3 Days", addDays(today, 3)],
+    ["Next Week", nextMonday(today)],
   ]
 
   return (
@@ -219,7 +219,7 @@ export default function DatePicker({ id, value, onChange, min, max, placeholder 
               }}
               className="self-start text-label-sm font-label text-light-on-surface-variant hover:text-light-on-surface"
             >
-              Clear date
+              Clear Date
             </button>
           )}
         </div>

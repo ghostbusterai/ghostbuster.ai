@@ -1,4 +1,5 @@
 const { profileFields, profileFieldUpdates } = require("./contactFields")
+const { capitalizeName } = require("./nameCase")
 const crypto = require("crypto")
 const { ObjectId } = require("mongodb")
 const { getDb } = require("./db")
@@ -170,7 +171,7 @@ exports.createContact = async (userId, body) => {
   const contact = {
     userId: uid(userId),
     id: nextNumericId(),
-    name: name.trim(),
+    name: capitalizeName(name.trim()),
     email: email ?? "",
     phone: phone ?? "",
     company: company ?? "",
@@ -193,7 +194,7 @@ exports.updateContact = async (userId, id, body) => {
   if (!prev) return null
   const resumeBucketId = await resolveResumeBucketId(userId, body, prev)
   const next = {
-    name: typeof body.name === "string" ? body.name.trim() : prev.name,
+    name: typeof body.name === "string" ? capitalizeName(body.name.trim()) : prev.name,
     email: body.email !== undefined ? body.email : prev.email,
     phone: body.phone !== undefined ? body.phone : prev.phone,
     company: body.company !== undefined ? body.company : prev.company,
@@ -527,6 +528,7 @@ exports.getProfile = async (userId) => {
   return {
     profile: {
       name: typeof p.name === "string" ? p.name : "",
+      currentRole: typeof p.currentRole === "string" ? p.currentRole : "",
       careerGoals: typeof p.careerGoals === "string" ? p.careerGoals : "",
       lastResumeUpdate: typeof p.lastResumeUpdate === "string" ? p.lastResumeUpdate : "",
       hideGettingStarted: Boolean(p.hideGettingStarted),
@@ -542,7 +544,10 @@ exports.patchProfile = async (userId, body) => {
   await exports.ensureProfile(userId)
   const $set = {}
   if (body.name !== undefined) {
-    $set.name = typeof body.name === "string" ? body.name.trim() : ""
+    $set.name = typeof body.name === "string" ? capitalizeName(body.name.trim()) : ""
+  }
+  if (body.currentRole !== undefined) {
+    $set.currentRole = typeof body.currentRole === "string" ? body.currentRole.trim().slice(0, 100) : ""
   }
   if (body.careerGoals !== undefined) {
     $set.careerGoals = typeof body.careerGoals === "string" ? body.careerGoals : ""
@@ -1058,6 +1063,7 @@ exports.importLegacyData = async (userId, data) => {
       {
         $set: {
           name: typeof data.profile.name === "string" ? data.profile.name : "",
+          currentRole: typeof data.profile.currentRole === "string" ? data.profile.currentRole : "",
           careerGoals: typeof data.profile.careerGoals === "string" ? data.profile.careerGoals : "",
           lastResumeUpdate:
             typeof data.profile.lastResumeUpdate === "string" ? data.profile.lastResumeUpdate : "",

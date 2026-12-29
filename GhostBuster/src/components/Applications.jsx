@@ -40,9 +40,9 @@ import {
 const LS_APPLICATIONS = "gb_applications"
 
 const FILTER_OPTIONS = [
-  { id: "in_progress", label: "In progress" },
+  { id: "in_progress", label: "In Progress" },
   { id: "interview", label: "Interviewing" },
-  { id: "saved", label: "To apply" },
+  { id: "saved", label: "To Apply" },
   { id: "offer", label: "Offers" },
   { id: "closed", label: "Closed" },
   { id: "all", label: "All" },
@@ -669,7 +669,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
         }
         action={
           <button type="button" onClick={openForm} {...primaryBtn()}>
-            + Add application
+            + Add Application
           </button>
         }
       >
@@ -712,7 +712,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
             Autofill works on Workday, Greenhouse, Lever, and Ashby. To follow jobs from company careers pages and
             other sites,{" "}
             <button type="button" onClick={requestAllSitesAccess} {...rowBtn(true, { style: { padding: "3px 8px" } })}>
-              allow it on all sites
+              Allow It On All Sites
             </button>{" "}
             or approve each site when it asks.
           </p>
@@ -734,7 +734,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
 
       <ContentCard padding="18px 18px 16px" marginBottom={24}>
         <CardTitle helper="Uses your career goals, résumé, and contact companies. Results are search links, not live postings — listings change fast.">
-          Suggested applications
+          Suggested Applications
         </CardTitle>
         <button
           type="button"
@@ -742,7 +742,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
           disabled={suggesting}
           {...primaryBtn({ style: { marginBottom: 12, opacity: suggesting ? 0.65 : 1, cursor: suggesting ? "not-allowed" : "pointer" } })}
         >
-          {suggesting ? "Suggesting…" : "Suggest applications"}
+          {suggesting ? "Suggesting…" : "Suggest Applications"}
         </button>
         {suggestWarning && (
           <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--gb-warning)", fontFamily: font.body }}>
@@ -792,7 +792,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
                         style: { opacity: addingKey === key ? 0.65 : 1, cursor: addingKey === key ? "not-allowed" : "pointer" },
                       })}
                     >
-                      {addingKey === key ? "Adding…" : "Save to tracker"}
+                      {addingKey === key ? "Adding…" : "Save To Tracker"}
                     </button>
                     {s.urls?.linkedin && (
                       <a href={s.urls.linkedin} target="_blank" rel="noreferrer" {...actionLink()}>
@@ -819,7 +819,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
 
       <ContentCard padding="18px 18px 16px" marginBottom={24}>
         <CardTitle helper="Gmail scans recruiting emails; the extension reads Workday, Greenhouse, Lever, and Ashby status pages.">
-          Auto-sync status
+          Auto-sync Status
         </CardTitle>
         <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--gb-text-muted)", lineHeight: 1.5, fontFamily: font.body }}>
           Sign-in with Google isn&apos;t enough — use <strong style={{ fontWeight: 600 }}>Connect Google</strong> below once
@@ -829,7 +829,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           {!googleConnected ? (
             <button type="button" onClick={connectGoogleForApplications} {...primaryBtn()}>
-              Connect Google for Gmail sync
+              Connect Google For Gmail Sync
             </button>
           ) : (
             <button
@@ -843,7 +843,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
                 },
               })}
             >
-              {emailSyncing ? "Checking Gmail…" : "Import & update from Gmail"}
+              {emailSyncing ? "Checking Gmail…" : "Import & Update From Gmail"}
             </button>
           )}
         </div>
@@ -929,7 +929,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
                 onClick={() => applyEmailReview(true)}
                 {...primaryBtn({ sm: true })}
               >
-                {emailApplying ? "Applying…" : "Accept all"}
+                {emailApplying ? "Applying…" : "Accept All"}
               </button>
               <button
                 type="button"
@@ -937,7 +937,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
                 onClick={() => applyEmailReview(false)}
                 {...secondaryBtn({ sm: true })}
               >
-                Dismiss all
+                Dismiss All
               </button>
             </div>
           </div>
@@ -969,7 +969,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
         <div ref={addFormRef} id="new-application-form" style={{ scrollMarginTop: 96 }}>
           <ContentCard padding="22px 24px" marginBottom={24} style={{ border: "1px solid var(--gb-border-strong)" }}>
             <CardTitle helper="Add a role to your pipeline — save apply and portal links now, fill details later if you want.">
-              New application
+              New Application
             </CardTitle>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 14 }}>
               <input
@@ -1041,7 +1041,7 @@ export default function Applications({ googleNotice = null, onConsumeGoogleNotic
         {visible.length === 0 && !listLoading ? (
           <EmptyState
             align="left"
-            title="No applications"
+            title="No Applications"
             lede={
               filter === "all"
                 ? "Add a link or get AI suggestions to start tracking."
@@ -1195,7 +1195,7 @@ function ApplicationRow({
                 }}
                 {...rowBtn(true)}
               >
-                Save links
+                Save Links
               </button>
               <button
                 type="button"
@@ -1248,7 +1248,7 @@ function ApplicationRow({
               }}
               {...rowBtn(true)}
             >
-              Save note
+              Save Note
             </button>
           </div>
         ) : a.statusNote ? (
@@ -1301,11 +1301,11 @@ function ApplicationRow({
                     style: { opacity: portalSyncing ? 0.65 : 1, cursor: portalSyncing ? "wait" : "pointer" },
                   })}
                 >
-                  {portalSyncing ? "Updating…" : "Pull latest status"}
+                  {portalSyncing ? "Updating…" : "Pull Latest Status"}
                 </button>
               )}
               <button type="button" onClick={onMarkPortalChecked} {...rowBtn()}>
-                Mark checked today
+                Mark Checked Today
               </button>
             </div>
           )}
@@ -1320,23 +1320,23 @@ function ApplicationRow({
                   style: { opacity: filling ? 0.65 : 1, cursor: filling ? "wait" : "pointer" },
                 })}
               >
-                {filling ? "Opening form…" : a.fillStatus ? "Autofill again" : "Autofill form"}
+                {filling ? "Opening Form…" : a.fillStatus ? "Autofill Again" : "Autofill Form"}
               </button>
             </div>
           )}
           <div className="gb-application-actions__cluster">
             <span className="gb-application-actions__label">Details</span>
             <button type="button" onClick={() => setEditingUrl(true)} {...rowBtn()}>
-              {a.url ? "Edit links" : "Add links"}
+              {a.url ? "Edit Links" : "Add Links"}
             </button>
             <button type="button" onClick={() => setEditingNote((v) => !v)} {...rowBtn()}>
-              {a.statusNote || editingNote ? "Edit status note" : "Add status note"}
+              {a.statusNote || editingNote ? "Edit Status Note" : "Add Status Note"}
             </button>
           </div>
           <div className="gb-application-actions__cluster gb-application-actions__cluster--end">
             {pipeline === "saved" && (
               <button type="button" onClick={onComplete} {...rowBtn(true)}>
-                Mark submitted
+                Mark Submitted
               </button>
             )}
             <button type="button" onClick={onDelete} {...dangerBtn({ sm: true })}>

@@ -1,7 +1,9 @@
 import DatePicker from "./DatePicker"
+import TagPicker from "./TagPicker"
 import AudioRecorder from "./AudioRecorder"
 import React, { useState } from "react"
 import { api } from "../api"
+import { capitalizeName, nameInputValue } from "../nameCase"
 import GmailContacts from "../components/GmailContacts"
 import { Icon, Button, INPUT_CLASS, formatDate } from "./ui"
 
@@ -19,6 +21,9 @@ export const INDUSTRIES = [
   "Nonprofit", "Media", "Marketing", "Retail", "Manufacturing", "Energy", "Real estate", "Law", "Research", "Venture capital", "Other",
 ]
 export const RELATIONSHIP_TYPES = ["Inner circle", "Mentor", "Peer", "Recruiter", "Alumni", "Advisor", "Investor", "Other"]
+/** Explains tags wherever they're typed. */
+export const TAGS_HINT =
+  "Tags are short labels that describe a contact's professional interests, relationship, expertise, or networking relevance. For example, Priya could have Product Management, Mentor, Technology."
 const splitList = (s) => {
   const seen = new Set()
   return String(s || "")
@@ -30,10 +35,10 @@ const splitList = (s) => {
 const EMPTY_TOUCH = { enabled: false, channel: "Coffee chat", contactedAt: isoDay(), note: "" }
 
 const FIELDS = [
-  ["name", "Full name *", "text", "e.g., Jordan Lee"],
+  ["name", "Full Name *", "text", "e.g., Jordan Lee"],
   ["email", "Email", "email", "jordan@company.com"],
   ["phone", "Phone", "tel", "+1 (415) 555-0142"],
-  ["role", "Job title", "text", "e.g., Head of Product"],
+  ["role", "Job Title", "text", "e.g., Head of Product"],
   ["company", "Company", "text", "e.g., Vercel"],
   ["linkedin", "LinkedIn URL", "url", "https://www.linkedin.com/in/username"],
 ]
@@ -55,7 +60,8 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
   const [duplicate, setDuplicate] = useState(null)
 
   const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }))
+    const value = k === "name" ? nameInputValue(e) : e.target.value
+    setForm((f) => ({ ...f, [k]: value }))
     setDuplicate(null)
   }
   const setT = (k) => (e) => setTouch((t) => ({ ...t, [k]: e.target.value }))
@@ -70,7 +76,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
 
   async function save(e) {
     e.preventDefault()
-    const name = form.name.trim()
+    const name = capitalizeName(form.name.trim())
     if (!name || saving) return
     setSaving(true)
     setError("")
@@ -121,11 +127,11 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
         <nav aria-label="Breadcrumb">
           <button type="button" onClick={() => setPage("contacts")} className="inline-flex items-center gap-1.5 text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
             <Icon name="arrow_back" size={18} />
-            <span className="text-label-lg font-label">Back to My Network</span>
+            <span className="text-label-lg font-label">Back To My Network</span>
           </button>
         </nav>
         <div className="flex flex-col gap-1.5 max-w-prose">
-          <h1 className="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Add contact &amp; add touchpoint</h1>
+          <h1 className="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Add Contact &amp; Conversation</h1>
           <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
             Add someone manually or pull them in from Gmail, log how you met, and GhostBuster keeps the follow-up on your radar.
           </p>
@@ -136,7 +142,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
         <div className="xl:col-span-7 flex flex-col gap-6 min-w-0">
           <section aria-labelledby="import-sources-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 shadow-sm flex flex-col gap-5">
             <h2 id="import-sources-heading" className="font-headline text-headline-sm text-light-on-surface">
-              Import from LinkedIn or Gmail
+              Import From LinkedIn Or Gmail
             </h2>
             <div className="flex items-start gap-3">
               <span className="w-9 h-9 rounded bg-lavender-soft border border-lavender-border text-light-primary flex items-center justify-center shrink-0">
@@ -161,7 +167,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                   </div>
                 </div>
                 <Button variant="secondary" size="sm" icon={showGmail ? "close" : "sync"} iconClassName="text-light-primary" onClick={() => setShowGmail((v) => !v)}>
-                  {showGmail ? "Hide Gmail" : "Find in Gmail"}
+                  {showGmail ? "Hide Gmail" : "Find In Gmail"}
                 </Button>
               </div>
               {showGmail && <GmailContacts onContactsChanged={() => onDataChanged?.()} />}
@@ -171,7 +177,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
           <section aria-labelledby="manual-form-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 shadow-sm flex flex-col gap-4">
             <header className="flex items-center justify-between gap-2">
               <h2 id="manual-form-heading" className="font-headline text-headline-sm text-light-on-surface">
-                Contact details
+                Contact Details
               </h2>
               <Icon name="badge" size={20} className="text-light-on-surface-variant" />
             </header>
@@ -198,7 +204,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 </select>
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="text-label-md font-label text-light-on-surface">Relationship category</span>
+                <span className="text-label-md font-label text-light-on-surface">Relationship Category</span>
                 <select value={form.relationshipType} onChange={set("relationshipType")} className={INPUT_CLASS}>
                   <option value="">Select category</option>
                   {RELATIONSHIP_TYPES.map((t) => (
@@ -215,19 +221,20 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
               <label className="sm:col-span-2 flex flex-col gap-1.5">
                 <span className="text-label-md font-label text-light-on-surface">Interests</span>
                 <input type="text" value={form.interests} onChange={set("interests")} placeholder="e.g., Trail running, brutalist architecture" className={INPUT_CLASS} />
+                <span className="text-body-sm font-body text-light-on-surface-variant">Separate interests with commas.</span>
               </label>
-              <label className="sm:col-span-2 flex flex-col gap-1.5">
-                <span className="text-label-md font-label text-light-on-surface">Tags</span>
-                <input type="text" value={form.tags} onChange={set("tags")} placeholder="e.g., AI tooling, Design systems, Seed stage" className={INPUT_CLASS} />
-                <span className="text-body-sm font-body text-light-on-surface-variant">Separate interests and tags with commas.</span>
-              </label>
+              <div className="sm:col-span-2 flex flex-col gap-1.5">
+                <label htmlFor="add-tags" className="text-label-md font-label text-light-on-surface">Tags</label>
+                <TagPicker id="add-tags" describedBy="add-tags-hint" value={splitList(form.tags)} onChange={(tags) => setForm((f) => ({ ...f, tags: tags.join(", ") }))} />
+                <span id="add-tags-hint" className="text-body-sm font-body text-light-on-surface-variant text-pretty">{TAGS_HINT}</span>
+              </div>
             </div>
           </section>
 
           <section aria-labelledby="capture-convo-heading" className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 shadow-sm flex flex-col gap-4">
             <header className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="capture-convo-heading" className="font-headline text-headline-sm text-light-on-surface">
-                First touchpoint
+                First Conversation
               </h2>
               <span className="text-label-sm font-label text-light-on-surface-variant">Optional</span>
             </header>
@@ -244,7 +251,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-label-md font-label text-light-on-surface">Touchpoint type</span>
+                    <span className="text-label-md font-label text-light-on-surface">Conversation Type</span>
                     <select value={touch.channel} onChange={setT("channel")} className={INPUT_CLASS}>
                       {TOUCHPOINT_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -254,12 +261,12 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                     </select>
                   </label>
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-label-md font-label text-light-on-surface">When you met</span>
+                    <span className="text-label-md font-label text-light-on-surface">When You Met</span>
                     <DatePicker max={isoDay()} value={touch.contactedAt} onChange={(v) => setT("contactedAt")({ target: { value: v } })} />
                   </label>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md font-label text-light-on-surface">Conversation notes</span>
+                  <span className="text-label-md font-label text-light-on-surface">Conversation Notes</span>
                   <textarea rows={4} value={touch.note} onChange={setT("note")} placeholder="What you talked about, promises made, potential intros..." className={INPUT_CLASS} />
                 </label>
                 <AudioRecorder onTranscript={(text) => setTouch((t) => ({ ...t, note: t.note ? `${t.note.trimEnd()} ${text}` : text }))} />
@@ -274,7 +281,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
               <div className="flex items-center gap-2">
                 <Icon name="visibility" size={20} className="text-light-primary" />
                 <h2 id="preview-heading" className="font-headline text-headline-sm text-light-on-surface">
-                  Summary preview
+                  Summary Preview
                 </h2>
               </div>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest border border-lavender-border text-light-primary">
@@ -302,7 +309,7 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-label-sm font-label text-light-primary">Personal interests</span>
+                    <span className="text-label-sm font-label text-light-primary">Personal Interests</span>
                     <span className="text-body-sm font-body text-light-on-surface-variant break-words">{splitList(form.interests).join(", ") || "None added"}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -312,18 +319,18 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 </div>
                 {(form.industry || form.location.trim()) && (
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-label-sm font-label text-light-primary">Industry and location</span>
+                    <span className="text-label-sm font-label text-light-primary">Industry And Location</span>
                     <span className="text-body-sm font-body text-light-on-surface-variant">{[form.industry, form.location.trim()].filter(Boolean).join(" · ")}</span>
                   </div>
                 )}
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-label-sm font-label text-light-primary">First touchpoint</span>
+                  <span className="text-label-sm font-label text-light-primary">First Conversation</span>
                   <span className="text-body-sm font-body text-light-on-surface-variant">
                     {touch.enabled ? `${touch.channel} on ${formatDate(touch.contactedAt) || "a date you pick"}` : "None logged"}
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-label-sm font-label text-light-primary">Suggested next step</span>
+                  <span className="text-label-sm font-label text-light-primary">Suggested Next Step</span>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-body-sm font-body text-light-on-surface">Send a quick thank-you note</span>
                     <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
@@ -353,10 +360,10 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" onClick={() => openContact(duplicate.id)}>
-                    Open existing
+                    Open Existing
                   </Button>
                   <Button size="sm" variant="tertiary" type="submit">
-                    Save anyway
+                    Save Anyway
                   </Button>
                 </div>
               </div>
@@ -374,10 +381,10 @@ export default function AddContactPage({ setPage, openContact, onDataChanged }) 
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-light-primary text-light-on-primary font-label transition-colors duration-state-change ease-state-change hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Icon name="check_circle" size={18} />
-                <span className="text-label-lg font-label">{saving ? "Saving..." : "Save contact"}</span>
+                <span className="text-label-lg font-label">{saving ? "Saving..." : "Save Contact"}</span>
               </button>
               <button type="button" onClick={clear} className="w-full inline-flex items-center justify-center px-4 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest transition-colors duration-state-change">
-                <span className="text-label-md font-label">Clear form</span>
+                <span className="text-label-md font-label">Clear Form</span>
               </button>
             </div>
           </section>

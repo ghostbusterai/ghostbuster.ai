@@ -12,14 +12,14 @@ import { Button, Icon, cx } from "./ui"
 export const STEPS = [
   {
     icon: "waving_hand",
-    title: "Welcome to GhostBuster",
+    title: "Welcome To GhostBuster",
     body: "GhostBuster helps you keep in touch with the people in your network so no one goes cold. This quick tour shows where everything is. It takes about a minute.",
   },
   {
     icon: "home",
     page: "dashboard",
     title: "Home",
-    body: "Your daily overview: who to follow up with today, your relationship health score, recent activity and Opportunity Radar picks. Use Quick add contact to save someone in seconds.",
+    body: "Your daily overview: who to follow up with today, your relationship health score, recent activity and Opportunity Radar picks. Use Quick Add Contact to save someone in seconds.",
   },
   {
     icon: "group",
@@ -30,7 +30,7 @@ export const STEPS = [
   {
     icon: "forum",
     page: "conversations",
-    title: "Touchpoints",
+    title: "Conversations",
     body: "Log every coffee chat, email or call. Type notes or record a voice note. Each contact's profile then shows a tracker of how often you've been in touch.",
   },
   {
@@ -54,7 +54,7 @@ export const STEPS = [
   {
     icon: "settings",
     page: "settings",
-    title: "Settings and feedback",
+    title: "Settings And Feedback",
     body: "Connect Google, set your message tone, switch to dark mode, and reopen this tutorial any time from Settings. Found a bug or have an idea? Send it anonymously from the Feedback tab.",
   },
 ]
@@ -165,7 +165,7 @@ export default function Tutorial({ open, onClose, setPage }) {
               }}
               className="self-start inline-flex items-center gap-1 text-label-lg font-label text-light-primary hover:underline"
             >
-              Go to {s.title.split(" and ")[0]}
+              Go To {s.title.split(" And ")[0]}
               <Icon name="arrow_forward" size={16} />
             </button>
           )}

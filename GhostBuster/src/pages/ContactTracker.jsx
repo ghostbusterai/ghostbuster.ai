@@ -62,9 +62,9 @@ const fmt = (t) => formatDate(new Date(t).toISOString())
 
 function weekTitle(w) {
   const range = `${fmt(w.start)} to ${fmt(w.end)}`
-  if (!w.count) return `${range}: no touchpoints`
+  if (!w.count) return `${range}: no conversations`
   const ch = w.channels.length ? ` (${[...new Set(w.channels)].join(", ")})` : ""
-  return `${range}: ${w.count} ${w.count === 1 ? "touchpoint" : "touchpoints"}${ch}`
+  return `${range}: ${w.count} ${w.count === 1 ? "conversation" : "conversations"}${ch}`
 }
 
 /** Compact 12-week bars for contact cards. */
@@ -72,7 +72,7 @@ export function TouchpointSparkline({ contact, logs, className = "" }) {
   const s = useTouchpointStats(contact, logs)
   const bar = TONE_BAR[s.health.tone] || "bg-light-primary"
   return (
-    <div className={cx("flex items-end gap-[3px] h-6", className)} aria-label={`${s.d90} touchpoints in the last 90 days`} role="img">
+    <div className={cx("flex items-end gap-[3px] h-6", className)} aria-label={`${s.d90} conversations in the last 90 days`} role="img">
       {s.weeks.map((w, i) => (
         <span
           key={i}
@@ -89,7 +89,7 @@ export function TouchpointSparkline({ contact, logs, className = "" }) {
 export function TouchpointTracker({ contact, logs, onLog }) {
   const s = useTouchpointStats(contact, logs)
   const bar = TONE_BAR[s.health.tone] || "bg-light-primary"
-  const since = s.health.days == null ? "No touchpoint yet" : s.health.days === 0 ? "Touched today" : `${s.health.days}d since last touch`
+  const since = s.health.days == null ? "No Conversation Yet" : s.health.days === 0 ? "Touched Today" : `${s.health.days}d Since Last Touch`
   return (
     <section
       aria-labelledby="contact-tracker-heading"
@@ -101,7 +101,7 @@ export function TouchpointTracker({ contact, logs, onLog }) {
             <Icon name="monitoring" size={16} />
           </span>
           <h2 id="contact-tracker-heading" className="text-title-md font-title text-light-on-surface whitespace-nowrap">
-            Touchpoint tracker
+            Conversation Tracker
           </h2>
         </div>
         <Badge tone={s.health.tone}>{s.health.label}</Badge>
@@ -112,7 +112,7 @@ export function TouchpointTracker({ contact, logs, onLog }) {
           <span className="text-label-md font-label text-light-on-surface">12-week rhythm</span>
           <span className="font-mono text-mono-sm text-light-on-surface-variant">{s.total} total</span>
         </div>
-        <div className="flex items-end gap-1.5 h-20 rounded bg-light-surface-container-low border border-light-outline-variant px-3 pt-3 pb-2" role="img" aria-label={`Touchpoints per week for the last 12 weeks, ${s.d90} in the last 90 days`}>
+        <div className="flex items-end gap-1.5 h-20 rounded bg-light-surface-container-low border border-light-outline-variant px-3 pt-3 pb-2" role="img" aria-label={`Conversations per week for the last 12 weeks, ${s.d90} in the last 90 days`}>
           {s.weeks.map((w, i) => (
             <span key={i} className="flex-1 flex flex-col justify-end h-full" title={weekTitle(w)}>
               <span
@@ -140,7 +140,7 @@ export function TouchpointTracker({ contact, logs, onLog }) {
         {onLog && (
           <button type="button" onClick={onLog} className="self-start inline-flex items-center gap-1 text-label-md font-label text-light-primary hover:underline">
             <Icon name="add" size={16} />
-            Log a touchpoint
+            Log A Conversation
           </button>
         )}
       </div>

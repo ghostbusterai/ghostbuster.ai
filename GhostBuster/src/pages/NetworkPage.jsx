@@ -37,7 +37,7 @@ function OpenProfile({ onClick, compact }) {
         compact ? "px-2 py-1" : "px-2.5 py-1"
       )}
     >
-      <span className="text-label-md font-label">Open profile</span>
+      <span className="text-label-md font-label">Open Profile</span>
     </button>
   )
 }
@@ -218,7 +218,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
             My Network
           </h1>
           <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
-            Browse your relationships by company, see who needs a check-in, and open anyone's history.
+            Browse your relationships by industry, shared interests, skills, and remembered conversations.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -298,7 +298,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
               Grid
             </ViewButton>
             <ViewButton active={view === "company"} icon="apartment" onClick={() => setView("company")}>
-              By company
+              By Company
             </ViewButton>
           </div>
         </div>
@@ -316,7 +316,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
               {hasNoCompany && <option value={NO_COMPANY}>No company listed</option>}
             </select>
           </label>
-          <FilterSelect label="Relationship type" value={relType} onChange={setRelType} allLabel="All relationship types" options={relTypes} />
+          <FilterSelect label="Relationship Type" value={relType} onChange={setRelType} allLabel="All relationship types" options={relTypes} />
           <FilterSelect label="Tags" value={tag} onChange={setTag} allLabel={tagOptions.length ? "All tags" : "No tags yet"} options={tagOptions} />
         </div>
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-light-outline-variant">
@@ -327,7 +327,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
           </p>
           {filtered && (
             <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1 text-light-primary hover:underline">
-              <span className="text-label-md font-label">Reset filters</span>
+              <span className="text-label-md font-label">Reset Filters</span>
             </button>
           )}
         </div>
@@ -363,7 +363,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
           </p>
           {all.length ? (
             <button type="button" onClick={resetFilters} className="mt-2 inline-flex items-center px-4 py-2 rounded bg-lavender-soft border border-lavender-border text-light-primary hover:bg-light-primary-container transition-colors duration-state-change">
-              <span className="text-label-lg font-label">Clear all filters</span>
+              <span className="text-label-lg font-label">Clear All Filters</span>
             </button>
           ) : (
             <Button className="mt-2" icon="person_add" onClick={() => setPage("addContact")}>
@@ -460,7 +460,7 @@ export default function NetworkPage({ setPage, openContact, searchQuery, onDataC
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-light-outline-variant bg-light-surface-container-low/60">
-                  {["Contact", "Company", "Status", "Notes", "Last contacted", "12-week rhythm"].map((h) => (
+                  {["Contact", "Company", "Status", "Notes", "Last Contacted", "12-week Rhythm"].map((h) => (
                     <th key={h} scope="col" className="py-3 px-4 text-light-on-surface-variant">
                       <span className="text-label-md font-label">{h}</span>
                     </th>
